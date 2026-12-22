@@ -18,6 +18,11 @@ except ImportError:  # Allows non-lunar unit tests to run in offline environment
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs"
 CALENDAR_NAME = "全球节日中文日历"
+SUBSCRIPTION_URL = (
+    "https://valley0521.github.io/global-chinese-holidays/global.ics"
+)
+MIN_LUNAR_YEAR = 1900
+MAX_LUNAR_YEAR = 2099
 
 @dataclass(frozen=True)
 class Event:
@@ -57,13 +62,16 @@ def easter_sunday(year: int) -> date:
     return date(year, month, day)
 
 
-def lunar_date(year: int, month: int, day: int) -> date | None:
+def lunar_date(year: int, month: int, day: int) -> date:
     if LunarDate is None:
         raise RuntimeError("Missing dependency. Run: pip install -r requirements.txt")
     try:
         return LunarDate(year, month, day).toSolarDate()
-    except (ValueError, OverflowError):
-        return None
+    except (ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"Cannot convert lunar date {year}-{month}-{day}; "
+            f"supported lunar years are {MIN_LUNAR_YEAR}-{MAX_LUNAR_YEAR}."
+        ) from exc
 
 
 def add(events: list[Event], day: date | None, title: str, category: str,
@@ -73,6 +81,12 @@ def add(events: list[Event], day: date | None, title: str, category: str,
 
 
 def events_for_year(year: int) -> list[Event]:
+    if not MIN_LUNAR_YEAR + 1 <= year <= MAX_LUNAR_YEAR:
+        raise ValueError(
+            f"Calendar years must be between {MIN_LUNAR_YEAR + 1} and "
+            f"{MAX_LUNAR_YEAR} for complete lunar-date coverage."
+        )
+
     events: list[Event] = []
     curated = "项目内置节日规则（正式发布前逐项补充权威来源）"
     # Broadly recognized international / cultural observances.
@@ -112,16 +126,21 @@ def events_for_year(year: int) -> list[Event]:
         (1, 1, "春节"), (1, 15, "元宵节"), (5, 5, "端午节"),
         (7, 7, "七夕节"), (7, 15, "中元节"), (8, 15, "中秋节"),
         (9, 9, "重阳节"), (12, 8, "腊八节"),
+        (12, 23, "北方小年"), (12, 24, "南方小年"),
     ]
-    for month, day, title in lunar_items:
-        add(events, lunar_date(year, month, day), title, "中国传统节日",
-            "按中国农历日期换算；不代表法定放假安排。", curated)
-
-    # Northern and southern Little New Year are intentionally both explicit.
-    add(events, lunar_date(year, 12, 23), "北方小年", "中国传统节日",
-        "农历腊月二十三，常见于北方地区。", curated)
-    add(events, lunar_date(year, 12, 24), "南方小年", "中国传统节日",
-        "农历腊月二十四，常见于南方地区。", curated)
+    lunar_descriptions = {
+        "北方小年": "农历腊月二十三，常见于北方地区。",
+        "南方小年": "农历腊月二十四，常见于南方地区。",
+    }
+    for lunar_year in (year - 1, year):
+        for month, day, title in lunar_items:
+            solar_day = lunar_date(lunar_year, month, day)
+            if solar_day.year != year:
+                continue
+            description = lunar_descriptions.get(
+                title, "按中国农历日期换算；不代表法定放假安排。"
+            )
+            add(events, solar_day, title, "中国传统节日", description, curated)
 
     # De-duplicate identical title/date pairs and return stable ordering.
     unique: dict[tuple[date, str], Event] = {}
@@ -154,6 +173,7 @@ def build_ics(events: Iterable[Event], start_year: int, end_year: int) -> str:
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Global Chinese Holidays//ZH-CN//EN",
         "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_escape(CALENDAR_NAME)}",
+        f"SOURCE;VALUE=URI:{SUBSCRIPTION_URL}",
         "X-WR-CALDESC:精选国际节日与中国传统节日；不包含未经公告确认的中国法定调休安排。",
         "X-WR-TIMEZONE:Asia/Shanghai",
     ]
@@ -167,7 +187,7 @@ def build_ics(events: Iterable[Event], start_year: int, end_year: int) -> str:
             f"DTEND;VALUE=DATE:{event.day + timedelta(days=1):%Y%m%d}",
             f"SUMMARY:{ics_escape(event.title)}",
             f"CATEGORIES:{ics_escape(event.category)}",
-            f"DESCRIPTION:{ics_escape(event.description)} 来源：{ics_escape(event.source)}",
+            f"DESCRIPTION:{ics_escape(event.description)}；来源：{ics_escape(event.source)}",
             "TRANSP:TRANSPARENT", "END:VEVENT",
         ])
     lines.append("END:VCALENDAR")
@@ -187,6 +207,7 @@ def main() -> None:
     args.output.write_text(build_ics(all_events, args.start_year, end_year), encoding="utf-8", newline="")
     manifest = {
         "calendar_name": CALENDAR_NAME,
+        "subscription_url": SUBSCRIPTION_URL,
         "generated_at": date.today().isoformat(),
         "start_year": args.start_year,
         "end_year": end_year,

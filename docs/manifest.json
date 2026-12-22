@@ -1,0 +1,10 @@
+{
+  "calendar_name": "全球节日中文日历",
+  "subscription_url": "https://valley0521.github.io/global-chinese-holidays/global.ics",
+  "generated_at": "2026-12-22",
+  "start_year": 2025,
+  "end_year": 2036,
+  "event_count": 312,
+  "title_language": "zh-CN",
+  "note": "Chinese statutory holiday schedules and make-up workdays are excluded unless officially announced and separately verified."
+}

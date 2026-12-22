@@ -1,56 +1,105 @@
 import sys
+import unittest
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 import calendar_generator as generator
-from calendar_generator import build_ics, easter_sunday, events_for_year, fold_line
+from calendar_generator import (
+    Event,
+    build_ics,
+    easter_sunday,
+    events_for_year,
+    fold_line,
+    lunar_date,
+)
 
 
-class FakeLunarDate:
-    def __init__(self, year, month, day):
-        self.year, self.month, self.day = year, month, day
-    def toSolarDate(self):
-        # Test-only date placeholder. It does not validate lunar conversion.
-        return date(self.year, self.month, min(self.day, 28))
+class CalendarGeneratorTests(unittest.TestCase):
+    def test_easter_known_dates(self):
+        self.assertEqual(easter_sunday(2027), date(2027, 3, 28))
+        self.assertEqual(easter_sunday(2026), date(2026, 4, 5))
+
+    def test_real_chinese_lunar_conversions(self):
+        known_dates = [
+            ((2024, 1, 1), date(2024, 2, 10)),
+            ((2024, 5, 5), date(2024, 6, 10)),
+            ((2024, 8, 15), date(2024, 9, 17)),
+            ((2025, 1, 1), date(2025, 1, 29)),
+            ((2026, 1, 1), date(2026, 2, 17)),
+            ((2027, 1, 1), date(2027, 2, 6)),
+        ]
+        for lunar, solar in known_dates:
+            with self.subTest(lunar=lunar):
+                self.assertEqual(lunar_date(*lunar), solar)
+
+    def test_events_are_scoped_to_gregorian_year_across_lunar_year_boundary(self):
+        events_2025 = events_for_year(2025)
+        events_2026 = events_for_year(2026)
+        north_xiaonian_2025 = next(
+            event for event in events_2025 if event.title == "北方小年"
+        )
+        north_xiaonian_2026 = next(
+            event for event in events_2026 if event.title == "北方小年"
+        )
+
+        self.assertEqual(north_xiaonian_2025.day, date(2025, 1, 22))
+        self.assertEqual(north_xiaonian_2026.day, date(2026, 2, 10))
+        self.assertTrue(all(event.day.year == 2025 for event in events_2025))
+        self.assertTrue(all(event.day.year == 2026 for event in events_2026))
+        self.assertIn(
+            date(2026, 2, 17),
+            {event.day for event in events_2026 if event.title == "春节"},
+        )
+
+    def test_unsupported_calendar_year_fails_instead_of_omitting_lunar_events(self):
+        for year in (1900, 2100):
+            with self.subTest(year=year), self.assertRaisesRegex(ValueError, "complete lunar-date coverage"):
+                events_for_year(year)
+
+    def test_titles_are_chinese(self):
+        ics = build_ics(events_for_year(2027), 2027, 2027)
+        self.assertNotIn("SUMMARY:Christmas", ics)
+        self.assertIn("SUMMARY:圣诞节", ics)
+
+    def test_ics_uses_all_day_exclusive_end_and_crlf(self):
+        event = Event(
+            date(2027, 2, 6), "春节", "中国传统节日", "农历新年。", "测试来源"
+        )
+        ics = build_ics([event], 2027, 2027)
+        self.assertIn("DTSTART;VALUE=DATE:20270206\r\n", ics)
+        self.assertIn("DTEND;VALUE=DATE:20270207\r\n", ics)
+        self.assertTrue(ics.endswith("\r\n"))
+        self.assertNotIn("\n", ics.replace("\r\n", ""))
+        self.assertIn("VERSION:2.0\r\n", ics)
+        unfolded = ics.replace("\r\n ", "")
+        self.assertIn(
+            f"SOURCE;VALUE=URI:{generator.SUBSCRIPTION_URL}\r\n", unfolded
+        )
+        self.assertIn("UID:", ics)
+        self.assertIn("DTSTAMP:", ics)
+
+    def test_ics_uids_are_stable_across_generations(self):
+        events = events_for_year(2027)
+        first_uids = [
+            line for line in build_ics(events, 2027, 2027).split("\r\n")
+            if line.startswith("UID:")
+        ]
+        second_uids = [
+            line for line in build_ics(events, 2027, 2027).split("\r\n")
+            if line.startswith("UID:")
+        ]
+        self.assertEqual(first_uids, second_uids)
+        self.assertEqual(len(first_uids), len(set(first_uids)))
+
+    def test_utf8_line_folding_limit(self):
+        folded = fold_line("SUMMARY:" + "国际节日" * 30)
+        for line in folded.split("\r\n"):
+            self.assertLessEqual(len(line.encode("utf-8")), 75)
+        for continuation in folded.split("\r\n")[1:]:
+            self.assertTrue(continuation.startswith(" "))
 
 
-def test_easter_known_dates():
-    assert easter_sunday(2027) == date(2027, 3, 28)
-    assert easter_sunday(2026) == date(2026, 4, 5)
-
-
-def test_curated_titles_are_present(monkeypatch):
-    monkeypatch.setattr(generator, "LunarDate", FakeLunarDate)
-    titles = {event.title for event in events_for_year(2027)}
-    assert {"春节", "端午节", "中秋节", "七夕节", "复活节", "圣诞节"}.issubset(titles)
-
-
-def test_titles_are_chinese(monkeypatch):
-    monkeypatch.setattr(generator, "LunarDate", FakeLunarDate)
-    ics = build_ics(events_for_year(2027), 2027, 2027)
-    assert "SUMMARY:Christmas" not in ics
-    assert "SUMMARY:圣诞节" in ics
-
-
-def test_ics_uses_exclusive_end_and_crlf(monkeypatch):
-    monkeypatch.setattr(generator, "LunarDate", FakeLunarDate)
-    event = events_for_year(2027)[0]
-    ics = build_ics([event], 2027, 2027)
-    assert "DTSTART;VALUE=DATE:" in ics
-    assert "DTEND;VALUE=DATE:" in ics
-    assert "\r\n" in ics
-    assert "DTSTAMP:" in ics
-
-
-def test_utf8_line_folding_limit():
-    folded = fold_line("SUMMARY:" + "国际节日" * 30)
-    for line in folded.split("\r\n"):
-        assert len(line.encode("utf-8")) <= 75
-
-
-def test_real_lunar_conversion_when_dependency_is_installed():
-    if generator.LunarDate is None:
-        import pytest
-        pytest.skip("lunardate is not installed in this offline environment")
-    assert generator.LunarDate(2027, 1, 1).toSolarDate() == date(2027, 2, 6)
+if __name__ == "__main__":
+    unittest.main()
