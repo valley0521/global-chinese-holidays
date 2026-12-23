@@ -82,10 +82,20 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertEqual(generator.public_holiday_events(2027), [])
 
     def test_solar_terms_contain_all_twenty_four_names(self):
-        terms = {
-            event.title for event in events_for_year(2027)
-            if event.category == "二十四节气"
-        }
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            for name in ("international_days.json", "china_official_calendar.json"):
+                shutil.copy(generator.DATA / name, data_dir / name)
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                terms = {
+                    event.title for event in events_for_year(2027)
+                    if event.category == "二十四节气"
+                }
+            finally:
+                generator.DATA = original_data
+
         self.assertEqual(len(terms), 24)
         self.assertIn("立春", terms)
         self.assertIn("冬至", terms)
