@@ -105,6 +105,29 @@ class PublicHolidaySyncTests(unittest.TestCase):
         self.assertEqual(report["removed"], [old_record])
         self.assertEqual((report["added_count"], report["removed_count"]), (1, 1))
 
+    def test_empty_sync_preserves_last_nonempty_change_report(self):
+        previous_report = {
+            "added_count": 1,
+            "removed_count": 0,
+            "added": [{"countryCode": "US"}],
+            "removed": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "changes.json"
+            original = json.dumps(previous_report)
+            path.write_text(original, encoding="utf-8")
+            empty_report = {
+                "added_count": 0,
+                "removed_count": 0,
+                "added": [],
+                "removed": [],
+            }
+
+            written = sync.write_change_report(path, empty_report)
+
+            self.assertFalse(written)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+
 
 if __name__ == "__main__":
     unittest.main()

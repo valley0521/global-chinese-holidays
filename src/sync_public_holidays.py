@@ -158,6 +158,16 @@ def build_change_report(previous: dict, current: dict) -> dict:
     }
 
 
+def write_change_report(path: Path, report: dict) -> bool:
+    if not (report["added_count"] or report["removed_count"]) and path.exists():
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--year", type=int, action="append")
@@ -181,10 +191,7 @@ def main() -> None:
     args.output.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    args.changes_output.parent.mkdir(parents=True, exist_ok=True)
-    args.changes_output.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    write_change_report(args.changes_output, report)
     print(
         f"Synced {len(data['holidays'])} public holiday dates for "
         f"{len(data['supported_countries'])} countries and years "
