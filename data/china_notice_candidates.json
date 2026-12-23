@@ -1,4 +1,13 @@
 {
   "feed_url": "https://www.gov.cn/pushinfo/v150203/index.htm",
-  "candidates": []
+  "checked_at": "2026-12-23T04:04:35.453879+00:00",
+  "candidates": [
+    {
+      "year": 2027,
+      "title": "国务院办公厅关于2027年部分节假日安排的通知",
+      "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+      "published": "",
+      "feed_url": "https://www.gov.cn/pushinfo/v150203/index.htm"
+    }
+  ]
 }
