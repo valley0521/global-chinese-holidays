@@ -62,3 +62,48 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  monitor-china-notices:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare review branch
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git fetch origin main
+          if git ls-remote --exit-code origin refs/heads/automation/china-notice-monitor >/dev/null; then
+            git fetch origin automation/china-notice-monitor
+            git switch --force-create automation/china-notice-monitor FETCH_HEAD
+            git merge --no-edit origin/main
+          else
+            git switch --create automation/china-notice-monitor origin/main
+          fi
+      - name: Find a likely official holiday announcement
+        run: >-
+          python src/check_china_notices.py
+          --year "$(( $(date -u +%Y) + 1 ))"
+      - name: Publish notice candidate for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/china_notice_candidates.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: record China holiday notice candidate"
+            git push --set-upstream origin automation/china-notice-monitor
+          fi
+          if ! git diff --quiet origin/main...HEAD -- data/china_notice_candidates.json; then
+            if [ -z "$(gh pr list --base main --head automation/china-notice-monitor --state open --json number --jq '.[0].number // empty')" ]; then
+              gh pr create \
+                --base main \
+                --head automation/china-notice-monitor \
+                --title "Review newly detected China holiday notice" \
+                --body "A likely official State Council holiday notice was detected. Verify the notice and dates manually; this PR does not add holiday dates to the published calendar. Make-up workdays are intentionally excluded."
+            fi
+          fi

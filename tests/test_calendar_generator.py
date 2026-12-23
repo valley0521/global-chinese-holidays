@@ -114,7 +114,7 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertIn("US-CA", events[0].description)
         self.assertEqual(events[0].day, date(2027, 1, 1))
 
-    def test_china_official_events_require_official_notice_and_include_workdays(self):
+    def test_china_official_events_require_notice_and_exclude_make_up_days(self):
         with tempfile.TemporaryDirectory() as directory:
             data_dir = Path(directory)
             (data_dir / "china_official_calendar.json").write_text(json.dumps({
@@ -123,9 +123,6 @@ class CalendarGeneratorTests(unittest.TestCase):
                         "notice_url": "https://www.gov.cn/example",
                         "holidays": [
                             {"date": "2027-01-01", "title": "元旦假期"}
-                        ],
-                        "make_up_working_days": [
-                            {"date": "2027-01-09"}
                         ],
                     }
                 }
@@ -137,8 +134,7 @@ class CalendarGeneratorTests(unittest.TestCase):
             finally:
                 generator.DATA = original_data
 
-        self.assertEqual([event.title for event in events], ["元旦假期", "调休上班"])
-        self.assertEqual(events[1].category, "中国调休工作日")
+        self.assertEqual([event.title for event in events], ["元旦假期"])
 
     def test_china_official_events_reject_unverified_sources(self):
         with tempfile.TemporaryDirectory() as directory:

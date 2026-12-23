@@ -145,15 +145,6 @@ def china_official_events(year: int) -> list[Event]:
             item.get("description", "国务院办公厅公布的放假安排。"),
             notice_url,
         ))
-    for item in year_data.get("make_up_working_days", []):
-        day = date.fromisoformat(item["date"])
-        if day.year != year:
-            raise ValueError(f"Invalid China make-up workday for {year}")
-        events.append(Event(
-            day, "调休上班", "中国调休工作日",
-            item.get("description", "国务院办公厅公布的调休上班安排。"),
-            notice_url,
-        ))
     return events
 
 
