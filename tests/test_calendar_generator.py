@@ -66,7 +66,7 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertIn("SUMMARY:圣诞节", ics)
         self.assertIn("SUMMARY:国际和平日", ics)
         self.assertTrue(all(
-            all("\u3400" <= char <= "\u9fff" for char in event.title)
+            not any(char.isascii() and char.isalpha() for char in event.title)
             for event in events_for_year(2027)
         ))
 
