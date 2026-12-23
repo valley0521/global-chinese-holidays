@@ -1,5 +1,6 @@
 import sys
 import json
+import shutil
 import tempfile
 import unittest
 from datetime import date
@@ -88,6 +89,95 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertEqual(len(terms), 24)
         self.assertIn("立春", terms)
         self.assertIn("冬至", terms)
+
+    def test_apple_source_dates_override_rule_dates_and_keep_event_span(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            for name in ("international_days.json", "china_official_calendar.json"):
+                shutil.copy(generator.DATA / name, data_dir / name)
+            (data_dir / "apple_cn_holidays.ics").write_text(
+                "\r\n".join([
+                    "BEGIN:VCALENDAR",
+                    "BEGIN:VEVENT",
+                    "DTSTART;VALUE=DATE:20270205",
+                    "DTEND;VALUE=DATE:20270214",
+                    "SUMMARY:春节",
+                    "END:VEVENT",
+                    "BEGIN:VEVENT",
+                    "DTSTART;VALUE=DATE:20270204",
+                    "DTEND;VALUE=DATE:20270205",
+                    "SUMMARY:立春",
+                    "END:VEVENT",
+                    "END:VCALENDAR",
+                    "",
+                ]),
+                encoding="utf-8",
+            )
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                events = events_for_year(2027)
+            finally:
+                generator.DATA = original_data
+
+        spring_festival = [event for event in events if event.title == "春节"]
+        lichun = [event for event in events if event.title == "立春"]
+        self.assertEqual(len(spring_festival), 1)
+        self.assertEqual(spring_festival[0].day, date(2027, 2, 5))
+        self.assertEqual(spring_festival[0].end_day, date(2027, 2, 14))
+        self.assertEqual(len(lichun), 1)
+        self.assertEqual(lichun[0].day, date(2027, 2, 4))
+        feed = build_ics([spring_festival[0]], 2027, 2027)
+        self.assertIn("DTSTART;VALUE=DATE:20270205\r\n", feed)
+        self.assertIn("DTEND;VALUE=DATE:20270214\r\n", feed)
+
+    def test_apple_source_handles_folded_chinese_summaries_and_escaped_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "apple_cn_holidays.ics").write_text(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
+                "DTSTART;VALUE=DATE:20270101\r\n"
+                "SUMMARY;LANGUAGE=zh-CN:国际新年\\,纪\r\n"
+                " 念\r\n"
+                "END:VEVENT\r\nEND:VCALENDAR\r\n",
+                encoding="utf-8",
+            )
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                events = generator.apple_calendar_events(2027)
+            finally:
+                generator.DATA = original_data
+
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].title, "国际新年,纪念")
+
+    def test_apple_chinese_title_alias_suppresses_duplicate_rule_event(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            for name in ("international_days.json", "china_official_calendar.json"):
+                shutil.copy(generator.DATA / name, data_dir / name)
+            (data_dir / "apple_cn_holidays.ics").write_text(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
+                "DTSTART;VALUE=DATE:20270206\r\n"
+                "SUMMARY:农历新年\r\n"
+                "END:VEVENT\r\nEND:VCALENDAR\r\n",
+                encoding="utf-8",
+            )
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                events = events_for_year(2027)
+            finally:
+                generator.DATA = original_data
+
+        spring_festival_events = [
+            event for event in events
+            if generator._canonical_title(event.title) == "春节"
+        ]
+        self.assertEqual(len(spring_festival_events), 1)
+        self.assertEqual(spring_festival_events[0].title, "农历新年")
+        self.assertEqual(spring_festival_events[0].day, date(2027, 2, 6))
 
     def test_verified_2027_china_official_holiday_and_make_up_dates(self):
         events = generator.china_official_events(2027)

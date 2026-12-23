@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths-ignore:
       - "docs/**"
+      - "data/apple_cn_holidays.ics"
   schedule:
     - cron: "17 3 * * 1"
 
@@ -27,6 +28,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
+      - name: Fetch Apple's official Chinese holiday calendar
+        run: |
+          mkdir -p data
+          curl --fail --location --retry 3 --max-time 60 \
+            https://calendars.icloud.com/holidays/cn_zh.ics \
+            --output data/apple_cn_holidays.ics
+          grep -q '^BEGIN:VCALENDAR' data/apple_cn_holidays.ics
       - run: python -m unittest discover -s tests -v
       - name: Generate the rolling calendar
         run: >-
@@ -37,7 +45,7 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add docs/global.ics docs/manifest.json
+          git add data/apple_cn_holidays.ics docs/global.ics docs/manifest.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh calendar feed"
             git push

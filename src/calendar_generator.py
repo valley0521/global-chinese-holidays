@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -34,6 +35,7 @@ class Event:
     category: str
     description: str
     source: str
+    end_day: date | None = None
 
 
 def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
@@ -150,6 +152,97 @@ def load_json(path: Path) -> dict | list:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _unescape_ics_text(value: str) -> str:
+    return re.sub(
+        r"\\([\\,;nN])",
+        lambda match: {
+            "\\": "\\",
+            ",": ",",
+            ";": ";",
+            "n": "\n",
+            "N": "\n",
+        }[match.group(1)],
+        value,
+    )
+
+
+def _canonical_title(title: str) -> str:
+    aliases = {
+        "中国新年": "春节",
+        "中国春节": "春节",
+        "农历新年": "春节",
+        "春節": "春节",
+        "元旦节": "元旦",
+        "中秋": "中秋节",
+        "端午": "端午节",
+        "清明": "清明节",
+    }
+    return aliases.get(title.strip(), title.strip())
+
+
+def apple_calendar_events(year: int) -> list[Event]:
+    """Parse Apple's Chinese holiday ICS; events here override same-title rules."""
+    path = DATA / "apple_cn_holidays.ics"
+    if not path.exists():
+        return []
+
+    physical_lines = path.read_text(encoding="utf-8-sig").splitlines()
+    lines: list[str] = []
+    for line in physical_lines:
+        if line.startswith((" ", "\t")) and lines:
+            lines[-1] += line[1:]
+        else:
+            lines.append(line)
+
+    events: list[Event] = []
+    current: dict[str, str] | None = None
+    for line in lines:
+        if line == "BEGIN:VEVENT":
+            current = {}
+            continue
+        if line == "END:VEVENT":
+            if current is None:
+                continue
+            summary = current.get("SUMMARY", "").strip()
+            start_value = current.get("DTSTART", "")
+            if summary and start_value:
+                start = _ics_date(start_value)
+                end = (
+                    _ics_date(current["DTEND"])
+                    if current.get("DTEND")
+                    else start + timedelta(days=1)
+                )
+                if end <= start:
+                    raise ValueError(f"Apple holiday event has invalid end date: {summary}")
+                if start.year == year:
+                    events.append(Event(
+                        day=start,
+                        title=summary,
+                        category="Apple 官方中国日历",
+                        description="日期以 Apple 中国节日日历为准。",
+                        source="https://calendars.icloud.com/holidays/cn_zh.ics",
+                        end_day=end,
+                    ))
+            current = None
+            continue
+        if current is None or ":" not in line:
+            continue
+        property_name, value = line.split(":", 1)
+        name = property_name.split(";", 1)[0].upper()
+        if name in {"SUMMARY", "DTSTART", "DTEND"}:
+            current[name] = _unescape_ics_text(value)
+    return events
+
+
+def _ics_date(value: str) -> date:
+    value = value.strip()
+    if re.fullmatch(r"\d{8}", value):
+        return datetime.strptime(value, "%Y%m%d").date()
+    if re.fullmatch(r"\d{8}T\d{6}Z?", value):
+        return datetime.strptime(value.rstrip("Z"), "%Y%m%dT%H%M%S").date()
+    raise ValueError(f"Unsupported Apple ICS date value: {value!r}")
+
+
 def public_holiday_events(year: int) -> list[Event]:
     """Only China public-holiday records are retained in this merged feed."""
     return []
@@ -196,7 +289,9 @@ def events_for_year(year: int) -> list[Event]:
             f"{MAX_LUNAR_YEAR} for complete lunar-date coverage."
         )
 
-    events: list[Event] = []
+    apple_events = apple_calendar_events(year)
+    apple_titles = {_canonical_title(event.title) for event in apple_events}
+    events: list[Event] = list(apple_events)
     curated = "项目内置节日规则（正式发布前逐项补充权威来源）"
     # Broadly recognized international / cultural observances.
     fixed = [
@@ -208,20 +303,26 @@ def events_for_year(year: int) -> list[Event]:
         (12, 25, "圣诞节", "宗教与文化节日", "基督宗教节日，也是全球广泛传播的文化节日。"),
     ]
     for month, day, title, category, desc in fixed:
-        add(events, date(year, month, day), title, category, desc, curated)
+        if _canonical_title(title) not in apple_titles:
+            add(events, date(year, month, day), title, category, desc, curated)
 
-    add(events, nth_weekday(year, 5, 6, 2), "美国母亲节", "美国文化纪念日",
-        "美国母亲节，日期为五月第二个星期日；其他国家和地区日期可能不同。", "美国通行规则")
-    add(events, nth_weekday(year, 6, 6, 3), "美国父亲节", "美国文化纪念日",
-        "美国父亲节，日期为六月第三个星期日；其他国家和地区日期可能不同。", "美国通行规则")
-    add(events, nth_weekday(year, 11, 3, 4), "美国感恩节", "国家节日",
-        "美国感恩节，日期为十一月第四个星期四。", curated)
+    if _canonical_title("美国母亲节") not in apple_titles:
+        add(events, nth_weekday(year, 5, 6, 2), "美国母亲节", "美国文化纪念日",
+            "美国母亲节，日期为五月第二个星期日；其他国家和地区日期可能不同。", "美国通行规则")
+    if _canonical_title("美国父亲节") not in apple_titles:
+        add(events, nth_weekday(year, 6, 6, 3), "美国父亲节", "美国文化纪念日",
+            "美国父亲节，日期为六月第三个星期日；其他国家和地区日期可能不同。", "美国通行规则")
+    if _canonical_title("美国感恩节") not in apple_titles:
+        add(events, nth_weekday(year, 11, 3, 4), "美国感恩节", "国家节日",
+            "美国感恩节，日期为十一月第四个星期四。", curated)
 
     easter = easter_sunday(year)
-    add(events, easter - timedelta(days=2), "耶稣受难日", "宗教节日",
-        "西方基督宗教传统中复活节前的星期五。", curated)
-    add(events, easter, "复活节", "宗教与文化节日",
-        "西方基督宗教复活节；日期按公历复活节算法计算。", curated)
+    if _canonical_title("耶稣受难日") not in apple_titles:
+        add(events, easter - timedelta(days=2), "耶稣受难日", "宗教节日",
+            "西方基督宗教传统中复活节前的星期五。", curated)
+    if _canonical_title("复活节") not in apple_titles:
+        add(events, easter, "复活节", "宗教与文化节日",
+            "西方基督宗教复活节；日期按公历复活节算法计算。", curated)
 
     # Chinese lunar-calendar observances. These are observance dates, not
     # government-announced days off or make-up workdays.
@@ -240,6 +341,8 @@ def events_for_year(year: int) -> list[Event]:
             solar_day = lunar_date(lunar_year, month, day)
             if solar_day.year != year:
                 continue
+            if _canonical_title(title) in apple_titles:
+                continue
             description = lunar_descriptions.get(
                 title, "按中国农历日期换算；不代表法定放假安排。"
             )
@@ -257,6 +360,8 @@ def events_for_year(year: int) -> list[Event]:
     }
     for index, day in solar_term_dates(year).items():
         title = term_names[index * 15]
+        if _canonical_title(title) in apple_titles:
+            continue
         add(
             events, day, title, "二十四节气",
             "按太阳黄经节气点换算；远期日期可能与官方转换表有一天级差异。",
@@ -264,6 +369,8 @@ def events_for_year(year: int) -> list[Event]:
         )
 
     for item in load_json(DATA / "international_days.json"):
+        if _canonical_title(item["title"]) in apple_titles:
+            continue
         if "day" in item:
             day = date(year, item["month"], item["day"])
         else:
@@ -275,8 +382,9 @@ def events_for_year(year: int) -> list[Event]:
             "联合国或国际机构设立的国际纪念日。", item["source"],
         )
 
-    events.extend(public_holiday_events(year))
-    events.extend(china_official_events(year))
+    for event in china_official_events(year):
+        if _canonical_title(event.title) not in apple_titles:
+            events.append(event)
 
     # De-duplicate identical title/date pairs and return stable ordering.
     unique: dict[tuple[date, str], Event] = {}
@@ -328,7 +436,7 @@ def build_ics(events: Iterable[Event], start_year: int, end_year: int) -> str:
         lines.extend([
             "BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{stamp}",
             f"DTSTART;VALUE=DATE:{event.day:%Y%m%d}",
-            f"DTEND;VALUE=DATE:{event.day + timedelta(days=1):%Y%m%d}",
+            f"DTEND;VALUE=DATE:{(event.end_day or event.day + timedelta(days=1)):%Y%m%d}",
             f"SUMMARY:{ics_escape(event.title)}",
             f"CATEGORIES:{ics_escape(event.category)}",
             f"DESCRIPTION:{ics_escape(event.description)}；来源：{ics_escape(event.source)}",
@@ -357,7 +465,20 @@ def main() -> None:
         "end_year": end_year,
         "event_count": len(all_events),
         "title_language": "zh-CN",
+        "apple_source_event_count": sum(
+            event.source == "https://calendars.icloud.com/holidays/cn_zh.ics"
+            for event in all_events
+        ),
+        "apple_source_sha256": (
+            hashlib.sha256((DATA / "apple_cn_holidays.ics").read_bytes()).hexdigest()
+            if (DATA / "apple_cn_holidays.ics").exists()
+            else None
+        ),
         "sources": {
+            "apple_china_calendar": (
+                "https://calendars.icloud.com/holidays/cn_zh.ics; "
+                "matching titles use Apple's DTSTART and DTEND"
+            ),
             "international_days": "Curated United Nations and agency observances",
             "china_statutory_holidays": "Manually reviewed State Council notices",
             "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
