@@ -37,7 +37,7 @@ python src/calendar_generator.py
 
 生成文件位于 `docs/global.ics`，同时生成 `docs/manifest.json`。国家公共假日同步器运行 `src/sync_public_holidays.py`；默认更新 UTC 当前年份和下一年份。
 
-GitHub Actions 每周检查中国政府网的官方 RSS。发现标题疑似涉及下一年度节假日安排时，会创建待审核 PR；PR 只记录公告链接，不会自动解析或发布日期。审核人核对通知正文后，才将放假日期写入 `data/china_official_calendar.json`。调休上班日不会写入或显示。
+GitHub Actions 每周检查中国政府网的官方信息源。发现标题疑似涉及下一年度节假日安排时，会创建待审核 Issue，并在 `automation/china-notice-monitor` 分支记录候选公告链接；不会自动解析或发布日期。审核人核对通知正文后，才将放假日期写入 `data/china_official_calendar.json`。调休上班日不会写入或显示。
 
 ```json
 {
@@ -48,7 +48,7 @@ GitHub Actions 每周检查中国政府网的官方 RSS。发现标题疑似涉�
 
 ## 自动更新与部署
 
-GitHub Actions 每周一 03:17 UTC、推送到 `main` 时以及手动触发时运行：同步 Nager.Date 本年和下一年的公共假日、执行测试、生成合并日历并部署 GitHub Pages。周度及手动运行还会监测中国政府网官方 RSS，并为疑似年度假期公告创建审核 PR。已同步数据和清单会提交回 `main`；最近一次公共假日新增/删除记录发布在 `docs/changes.json`。规则类事件覆盖前 1 年至后 10 年；Nager.Date 的逐年公共假日只覆盖其 API 已提供的年份。
+GitHub Actions 每周一 03:17 UTC、推送到 `main` 时以及手动触发时运行：同步 Nager.Date 本年和下一年的公共假日、执行测试、生成合并日历并部署 GitHub Pages。周度及手动运行还会监测中国政府网官方信息源，并为疑似年度假期公告创建审核 Issue。已同步数据和清单会提交回 `main`；最近一次有变更的公共假日差异发布在 `docs/changes.json`。规则类事件覆盖前 1 年至后 10 年；Nager.Date 的逐年公共假日只覆盖其 API 已提供的年份。
 
 部署使用固定订阅地址 `https://valley0521.github.io/global-chinese-holidays/global.ics`。
 

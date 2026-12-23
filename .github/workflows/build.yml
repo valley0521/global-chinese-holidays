@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -94,16 +94,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add data/china_notice_candidates.json
+          candidate_changed=false
           if ! git diff --cached --quiet; then
             git commit -m "data: record China holiday notice candidate"
             git push --set-upstream origin automation/china-notice-monitor
+            candidate_changed=true
           fi
           if ! git diff --quiet origin/main...HEAD -- data/china_notice_candidates.json; then
-            if [ -z "$(gh pr list --base main --head automation/china-notice-monitor --state open --json number --jq '.[0].number // empty')" ]; then
-              gh pr create \
-                --base main \
-                --head automation/china-notice-monitor \
-                --title "Review newly detected China holiday notice" \
-                --body "A likely official State Council holiday notice was detected. Verify the notice and dates manually; this PR does not add holiday dates to the published calendar. Make-up workdays are intentionally excluded."
+            issue_number="$(gh issue list --state open --search 'in:title Review detected China holiday notice' --json number --jq '.[0].number // empty')"
+            candidate_url="https://github.com/${GITHUB_REPOSITORY}/blob/automation/china-notice-monitor/data/china_notice_candidates.json"
+            if [ -z "$issue_number" ]; then
+              gh issue create \
+                --title "Review detected China holiday notice" \
+                --body "A likely official State Council holiday notice was detected. Review the candidate list at ${candidate_url}, verify the notice and dates manually, and only then add confirmed holiday dates. This automated update does not add dates to the published calendar. Make-up workdays are intentionally excluded."
+            elif [ "$candidate_changed" = true ]; then
+              gh issue comment "$issue_number" \
+                --body "A new candidate was detected. Review the updated list: ${candidate_url}"
             fi
           fi
