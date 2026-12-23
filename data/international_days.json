@@ -1,122 +1,290 @@
 [
   {
-    "month": 2,
-    "day": 20,
+    "title": "国际教育日",
+    "official_name": "International Day of Education",
+    "establishing_body": "联合国大会；联合国教科文组织（UNESCO）协调",
+    "date_rule": {"type": "fixed", "month": 1, "day": 24},
+    "date_note": "每年固定于1月24日。",
+    "source": "https://www.un.org/en/observances/education-day"
+  },
+  {
+    "title": "国际妇女和女童参与科学日",
+    "official_name": "International Day of Women and Girls in Science",
+    "establishing_body": "联合国大会；联合国教科文组织（UNESCO）参与推动",
+    "date_rule": {"type": "fixed", "month": 2, "day": 11},
+    "date_note": "每年固定于2月11日。",
+    "source": "https://www.un.org/en/observances/women-and-girls-in-science-day"
+  },
+  {
     "title": "世界社会公正日",
+    "official_name": "World Day of Social Justice",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 2, "day": 20},
+    "date_note": "每年固定于2月20日。",
     "source": "https://www.un.org/en/observances/world-day-social-justice"
   },
   {
-    "month": 2,
-    "day": 21,
     "title": "国际母语日",
+    "official_name": "International Mother Language Day",
+    "establishing_body": "联合国教科文组织（UNESCO）；联合国大会认可",
+    "date_rule": {"type": "fixed", "month": 2, "day": 21},
+    "date_note": "每年固定于2月21日。",
     "source": "https://www.un.org/en/observances/mother-language-day"
   },
   {
-    "month": 3,
-    "day": 8,
     "title": "国际妇女节",
+    "official_name": "International Women's Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 3, "day": 8},
+    "date_note": "每年固定于3月8日。",
     "source": "https://www.un.org/en/observances/womens-day"
   },
   {
-    "month": 3,
-    "day": 21,
     "title": "国际森林日",
+    "official_name": "International Day of Forests",
+    "establishing_body": "联合国大会；联合国粮食及农业组织（FAO）协调",
+    "date_rule": {"type": "fixed", "month": 3, "day": 21},
+    "date_note": "每年固定于3月21日。",
     "source": "https://www.un.org/en/observances/forests-and-trees-day"
   },
   {
-    "month": 3,
-    "day": 22,
+    "title": "消除种族歧视国际日",
+    "official_name": "International Day for the Elimination of Racial Discrimination",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 3, "day": 21},
+    "date_note": "每年固定于3月21日。",
+    "source": "https://www.un.org/en/observances/end-racism-day"
+  },
+  {
+    "title": "世界诗歌日",
+    "official_name": "World Poetry Day",
+    "establishing_body": "联合国教科文组织（UNESCO）",
+    "date_rule": {"type": "fixed", "month": 3, "day": 21},
+    "date_note": "每年固定于3月21日。",
+    "source": "https://www.unesco.org/en/days/poetry"
+  },
+  {
     "title": "世界水日",
+    "official_name": "World Water Day",
+    "establishing_body": "联合国大会；联合国水机制协调",
+    "date_rule": {"type": "fixed", "month": 3, "day": 22},
+    "date_note": "每年固定于3月22日。",
     "source": "https://www.un.org/en/observances/water-day"
   },
   {
-    "month": 4,
-    "day": 2,
     "title": "世界提高孤独症意识日",
+    "official_name": "World Autism Awareness Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 4, "day": 2},
+    "date_note": "每年固定于4月2日。",
     "source": "https://www.un.org/en/observances/autism-day"
   },
   {
-    "month": 4,
-    "day": 7,
     "title": "世界卫生日",
+    "official_name": "World Health Day",
+    "establishing_body": "世界卫生组织（WHO）",
+    "date_rule": {"type": "fixed", "month": 4, "day": 7},
+    "date_note": "每年固定于4月7日。",
     "source": "https://www.who.int/campaigns/world-health-day"
   },
   {
-    "month": 4,
-    "day": 22,
     "title": "国际地球母亲日",
+    "official_name": "International Mother Earth Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 4, "day": 22},
+    "date_note": "每年固定于4月22日。",
     "source": "https://www.un.org/en/observances/mother-earth-day"
   },
   {
-    "month": 5,
-    "day": 3,
+    "title": "世界图书与版权日",
+    "official_name": "World Book and Copyright Day",
+    "establishing_body": "联合国教科文组织（UNESCO）",
+    "date_rule": {"type": "fixed", "month": 4, "day": 23},
+    "date_note": "每年固定于4月23日。",
+    "source": "https://www.unesco.org/en/days/world-book-and-copyright"
+  },
+  {
     "title": "世界新闻自由日",
+    "official_name": "World Press Freedom Day",
+    "establishing_body": "联合国大会；联合国教科文组织（UNESCO）协调",
+    "date_rule": {"type": "fixed", "month": 5, "day": 3},
+    "date_note": "每年固定于5月3日。",
     "source": "https://www.un.org/en/observances/press-freedom-day"
   },
   {
-    "month": 6,
-    "day": 5,
+    "title": "世界文化多样性促进对话和发展日",
+    "official_name": "World Day for Cultural Diversity for Dialogue and Development",
+    "establishing_body": "联合国大会；联合国教科文组织（UNESCO）协调",
+    "date_rule": {"type": "fixed", "month": 5, "day": 21},
+    "date_note": "每年固定于5月21日。",
+    "source": "https://www.un.org/en/observances/cultural-diversity-day"
+  },
+  {
+    "title": "国际家庭日",
+    "official_name": "International Day of Families",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 5, "day": 15},
+    "date_note": "每年固定于5月15日。",
+    "source": "https://www.un.org/en/observances/international-day-of-families"
+  },
+  {
     "title": "世界环境日",
+    "official_name": "World Environment Day",
+    "establishing_body": "联合国大会；联合国环境规划署（UNEP）主办",
+    "date_rule": {"type": "fixed", "month": 6, "day": 5},
+    "date_note": "每年固定于6月5日。",
     "source": "https://www.un.org/en/observances/environment-day"
   },
   {
-    "month": 6,
-    "day": 8,
     "title": "世界海洋日",
+    "official_name": "World Oceans Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 6, "day": 8},
+    "date_note": "每年固定于6月8日。",
     "source": "https://www.un.org/en/observances/oceans-day"
   },
   {
-    "month": 6,
-    "day": 21,
+    "title": "世界无童工日",
+    "official_name": "World Day Against Child Labour",
+    "establishing_body": "国际劳工组织（ILO）",
+    "date_rule": {"type": "fixed", "month": 6, "day": 12},
+    "date_note": "每年固定于6月12日。",
+    "source": "https://www.ilo.org/international-programme-elimination-child-labour-ipec/world-day-against-child-labour"
+  },
+  {
     "title": "国际瑜伽日",
+    "official_name": "International Day of Yoga",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 6, "day": 21},
+    "date_note": "每年固定于6月21日。",
     "source": "https://www.un.org/en/observances/yoga-day"
   },
   {
-    "month": 8,
-    "day": 12,
+    "title": "世界人口日",
+    "official_name": "World Population Day",
+    "establishing_body": "联合国大会；联合国人口基金（UNFPA）协调",
+    "date_rule": {"type": "fixed", "month": 7, "day": 11},
+    "date_note": "每年固定于7月11日。",
+    "source": "https://www.un.org/en/observances/world-population-day"
+  },
+  {
     "title": "国际青年日",
+    "official_name": "International Youth Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 8, "day": 12},
+    "date_note": "每年固定于8月12日。",
     "source": "https://www.un.org/en/observances/youth-day"
   },
   {
-    "month": 9,
-    "day": 21,
+    "title": "国际扫盲日",
+    "official_name": "International Literacy Day",
+    "establishing_body": "联合国教科文组织（UNESCO）",
+    "date_rule": {"type": "fixed", "month": 9, "day": 8},
+    "date_note": "每年固定于9月8日。",
+    "source": "https://www.unesco.org/en/days/literacy"
+  },
+  {
     "title": "国际和平日",
+    "official_name": "International Day of Peace",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 9, "day": 21},
+    "date_note": "每年固定于9月21日。",
     "source": "https://www.un.org/en/observances/international-day-peace"
   },
   {
-    "month": 9,
-    "day": 27,
     "title": "世界旅游日",
-    "source": "https://www.un.org/en/observances/tourism-day"
+    "official_name": "World Tourism Day",
+    "establishing_body": "联合国旅游组织（UN Tourism）",
+    "date_rule": {"type": "fixed", "month": 9, "day": 27},
+    "date_note": "每年固定于9月27日。",
+    "source": "https://www.unwto.org/world-tourism-day"
   },
   {
-    "month": 10,
-    "day": 10,
+    "title": "国际保护臭氧层日",
+    "official_name": "International Day for the Preservation of the Ozone Layer",
+    "establishing_body": "联合国大会；联合国环境规划署（UNEP）协调",
+    "date_rule": {"type": "fixed", "month": 9, "day": 16},
+    "date_note": "每年固定于9月16日。",
+    "source": "https://www.un.org/en/observances/ozone-day"
+  },
+  {
+    "title": "国际老年人日",
+    "official_name": "International Day of Older Persons",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 10, "day": 1},
+    "date_note": "每年固定于10月1日。",
+    "source": "https://www.un.org/en/observances/older-persons-day"
+  },
+  {
     "title": "世界精神卫生日",
+    "official_name": "World Mental Health Day",
+    "establishing_body": "世界精神卫生联合会（WFMH）；世界卫生组织（WHO）参与倡导",
+    "date_rule": {"type": "fixed", "month": 10, "day": 10},
+    "date_note": "每年固定于10月10日。",
     "source": "https://www.who.int/campaigns/world-mental-health-day"
   },
   {
-    "month": 10,
-    "day": 16,
     "title": "世界粮食日",
-    "source": "https://www.un.org/en/observances/world-food-day"
+    "official_name": "World Food Day",
+    "establishing_body": "联合国粮食及农业组织（FAO）",
+    "date_rule": {"type": "fixed", "month": 10, "day": 16},
+    "date_note": "每年固定于10月16日。",
+    "source": "https://www.fao.org/world-food-day"
   },
   {
-    "month": 10,
-    "day": 24,
+    "title": "世界教师日",
+    "official_name": "World Teachers' Day",
+    "establishing_body": "联合国教科文组织（UNESCO）；国际劳工组织（ILO）等伙伴机构",
+    "date_rule": {"type": "fixed", "month": 10, "day": 5},
+    "date_note": "每年固定于10月5日。",
+    "source": "https://www.unesco.org/en/days/teachers"
+  },
+  {
     "title": "联合国日",
+    "official_name": "United Nations Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 10, "day": 24},
+    "date_note": "每年固定于10月24日。",
     "source": "https://www.un.org/en/observances/un-day"
   },
   {
-    "month": 12,
-    "day": 3,
+    "title": "世界儿童日",
+    "official_name": "World Children's Day",
+    "establishing_body": "联合国大会；联合国儿童基金会（UNICEF）主办",
+    "date_rule": {"type": "fixed", "month": 11, "day": 20},
+    "date_note": "每年固定于11月20日。",
+    "source": "https://www.un.org/en/observances/world-childrens-day"
+  },
+  {
+    "title": "世界哲学日",
+    "official_name": "World Philosophy Day",
+    "establishing_body": "联合国教科文组织（UNESCO）",
+    "date_rule": {"type": "nth_weekday", "month": 11, "weekday": 3, "occurrence": 3},
+    "date_note": "每年十一月第三个星期四。",
+    "source": "https://www.unesco.org/en/days/philosophy"
+  },
+  {
+    "title": "世界艾滋病日",
+    "official_name": "World AIDS Day",
+    "establishing_body": "世界卫生组织（WHO）",
+    "date_rule": {"type": "fixed", "month": 12, "day": 1},
+    "date_note": "每年固定于12月1日。",
+    "source": "https://www.who.int/campaigns/world-aids-day"
+  },
+  {
     "title": "国际残疾人日",
+    "official_name": "International Day of Persons with Disabilities",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 12, "day": 3},
+    "date_note": "每年固定于12月3日。",
     "source": "https://www.un.org/en/observances/day-of-persons-with-disabilities"
   },
   {
-    "month": 12,
-    "day": 10,
     "title": "世界人权日",
+    "official_name": "Human Rights Day",
+    "establishing_body": "联合国大会",
+    "date_rule": {"type": "fixed", "month": 12, "day": 10},
+    "date_note": "每年固定于12月10日。",
     "source": "https://www.un.org/en/observances/human-rights-day"
   }
 ]

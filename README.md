@@ -1,82 +1,57 @@
-# 全球节日中文日历 | Global Chinese Holidays
+# 全球节日中文日历
 
-面向 Apple 日历等客户端的单一合并订阅源：联合国及其专门机构纪念日、中国传统节日、二十四节气、中国法定放假与调休、重要国际宗教文化节日。
+一个合并的简体中文 ICS 订阅源：以 Apple 中国大陆官方节假日日历为基础，只补充 Apple 未覆盖的国际纪念日，以及重要的国际宗教和文化节日。
 
-公开订阅地址：`https://valley0521.github.io/global-chinese-holidays/global.ics`
+**固定订阅地址：** <https://valley0521.github.io/global-chinese-holidays/global.ics>
 
-## 设计原则
+## 收录范围
 
-- 所有 `SUMMARY` 事件标题使用简体中文；明确地区属性的节日会标注国家或地区。
-- 节日按日期算法或人工核验数据生成，默认覆盖执行年份前 1 年至后 10 年。
-- 使用稳定 UID，避免每次重新生成都产生重复事件。
-- ICS 使用 RFC 5545 日期型事件、独占式结束日期、UTF-8 字节折行和 CRLF。
-- Apple 官方中国日历 `cn_zh.ics` 中出现的日期优先使用原始 DTSTART/DTEND，并展开源中支持的年度重复规则；源中没有的事件才使用本项目的规则计算。
-- Apple 源未覆盖的农历节日按 `lunardate` 查表换算；未覆盖的二十四节气按太阳黄经计算。
-- 中国传统农历节日与中国政府公布的法定放假及调休上班日分开处理。
-- 对受观月影响的伊斯兰节日不提前写入确定日期；待确认日期不能伪装成精确值。
+1. **Apple 中国大陆官方日历**：每次构建时从 <https://calendars.icloud.com/holidays/cn_zh.ics> 获取。Apple 维护的中国节日、法定节假日、调休、二十四节气等事件直接沿用原始 VEVENT，不由本项目复制维护或重新计算。
+2. **联合国及专门机构国际纪念日**：精选联合国大会、UNESCO、WHO、FAO、ILO 等机构设立或认可的纪念日。`data/international_days.json` 为每项记录简体中文名称、官方名称、设立/认可机构、日期规则和官方来源。
+3. **重要国际宗教与文化节日**：`data/cultural_days.json` 记录日期规则、传统/机构、地区属性和来源。美国感恩节等地区性节日会在标题中注明地区。
+4. **单一合并订阅**：每次构建将 Apple 原始事件与去重后的补充事件合并为一个 ICS，保持现有固定订阅地址。
 
-## 数据来源和范围
+不再由本项目计算或维护中国农历节日、中国法定假日、调休和二十四节气；也不收录全球各国完整公共假日清单。Apple 源中的事件属性、名称、UID、日期及重复规则会保留。项目只生成补充事件，并检查 Apple 源已有项目以避免重复。
 
-- **其他国家公共假日：**不收录。
-- **国际纪念日：**由 `data/international_days.json` 维护，记录简体中文名称和联合国/国际机构来源链接。
-- **Apple 中国日历：**每次工作流运行时从 `https://calendars.icloud.com/holidays/cn_zh.ics` 下载；相同标题（含已知中文别名）的项目内日期规则由 Apple 源覆盖，并保留源中的全天事件区间和年度重复日期。
-- **中国法定假日：**只在 `data/china_official_calendar.json` 中加入国务院办公厅公告明确列出的放假日期，并附官方公告链接；本日历不显示调休上班日。
-- **中国农历传统节日：**由 `lunardate` 转换，采用已知日期回归测试；该依赖是预置年份数据表，不是实时天文历算。
-- **其他文化节日：**保留有明确日期规则的精选事件；观月决定日期的宗教节日不会被标成确定日期。
+## 日期与来源原则
 
-不收录中国以外国家的公共假日。其他国家地区节日只有在明确标注地区属性且属于重要国际宗教文化节日时才可能收录。
+- 新增事件标题必须是简体中文；数据项必须有官方/通用名称、来源机构、日期规则和 HTTPS 来源。
+- 日期固定的纪念日按固定日期生成；复活节按西方教会公历算法计算，并注明东方教会日期可能不同。
+- 伊斯兰节日按算术伊斯兰历推算，标题标注“推算”，说明当地观月结果可能造成约一天差异。
+- 排灯节使用印度当地新月近似推算，标题标注“日期估算”，以当地历书和宗教机构公告为准。
+- 犹太节日按希伯来历换算；描述注明节期从所列日期日落开始。
+- Apple 源下载或解析失败时构建失败，不会以本地旧副本或自算中国节日替代。
 
-## 本地生成
+## 本地构建
+
+需要 Python 3.10 或更新版本，无第三方 Python 依赖。
 
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+mkdir -p data
+curl --compressed --fail --location \
+  https://calendars.icloud.com/holidays/cn_zh.ics \
+  --output data/apple_cn_holidays.ics
 python -m unittest discover -s tests -v
 python src/calendar_generator.py
 ```
 
-生成文件位于 `docs/global.ics`，同时生成 `docs/manifest.json`。
+生成的合并日历和来源清单位于 `docs/global.ics` 与 `docs/manifest.json`。Apple 原始下载文件被 Git 忽略，不会作为项目数据提交；它只在构建时作为基础输入。
 
-GitHub Actions 每周检查中国政府网的官方信息源。发现标题疑似涉及下一年度节假日安排时，会创建待审核 Issue，并在 `automation/china-notice-monitor` 分支记录候选公告链接；不会自动解析或发布日期。审核人核对通知正文后，将放假日期和调休上班日分别写入 `data/china_official_calendar.json`。
+## 自动构建与订阅
 
-```json
-{
-  "notice_url": "https://www.gov.cn/...",
-  "holidays": [{"date": "2027-01-01", "title": "元旦假期"}],
-  "make_up_working_days": [{"date": "2027-01-31", "description": "春节调休：周日上班。"}]
-}
-```
+GitHub Actions 每周一 03:17 UTC、推送到 `main` 时及手动触发时重新获取 Apple 源、运行测试、合并事件并部署 GitHub Pages。生成文件会提交回 `main`；源文件不会提交。
 
-## 自动更新与部署
+在 iPhone 上打开 **日历 → 添加日历 → 添加订阅日历**，输入固定 HTTPS 订阅地址。日历采用全天日期事件和 RFC 5545 格式；Apple 源中的 UID 原样保留，补充事件 UID 稳定生成。订阅刷新时间由 iOS 控制。
 
-GitHub Actions 每周一 03:17 UTC、推送到 `main` 时以及手动触发时运行：先下载 Apple 官方中国日历，再执行测试、生成合并日历并部署 GitHub Pages。若 Apple 源无法下载或不是有效 ICS，本次发布会失败，不会以旧节气日期冒充已校准结果。周度及手动运行还会监测中国政府网官方信息源，并为疑似年度假期公告创建审核 Issue。已核验数据和清单会提交回 `main`。规则类事件覆盖前 1 年至后 10 年。
+## 目录结构
 
-部署使用固定订阅地址 `https://valley0521.github.io/global-chinese-holidays/global.ics`。
+| 路径 | 用途 |
+| --- | --- |
+| `data/international_days.json` | 联合国及专门机构纪念日 |
+| `data/cultural_days.json` | 宗教、文化与地区性节日规则 |
+| `src/calendar_generator.py` | Apple 源读取、去重、补充事件计算和 ICS 合并 |
+| `.github/workflows/build.yml` | 定时构建与 Pages 部署 |
+| `docs/global.ics` | 固定订阅地址发布的合并日历 |
+| `docs/manifest.json` | 生成日期、Apple 源指纹及补充事件数量 |
 
-首页地址为 `https://valley0521.github.io/global-chinese-holidays/`。
-
-### iPhone 日历订阅
-
-在 iPhone 打开 **日历 → 添加日历 → 添加订阅日历**，粘贴上面的 HTTPS 订阅地址并确认。ICS 使用 UTF-8、CRLF、日期型全天事件和独占式结束日期；事件 UID 按日期及标题稳定生成，刷新不会重复添加同一事件。iPhone 对订阅源的刷新时机由系统控制。
-
-## 数据质量边界
-
-- Apple 官方日历日期直接采纳；其未覆盖年份/节日才回退到项目算法。当前 Apple 源提供 2025–2029 年数据，超出其覆盖范围的节气使用原有太阳黄经算法。`lunardate` 0.2.2 支持农历年份 1900–2099。
-- 测试使用真实换算依赖，并覆盖 2024–2027 年已知春节、端午节、中秋节日期以及跨年小年日期。
-- 自动检查 ICS 的 CRLF、UTF-8 折行、稳定 UID 和全天事件结束日期。当前环境没有连接真实 iPhone；实际订阅界面与系统刷新行为仍应在目标设备上确认。
-- 复活节按 Gregorian computus 计算。
-- 中国法定假日数据需在国务院办公厅发布安排后人工审核录入；尚未录入的年份不会出现在中国法定假日类别中。监测只用于发现候选通知，通知源未提供机器可读日期时不会自动推断；调休上班日使用独立的“调休上班”事件收录。
-- 伊斯兰历等受当地观月影响的节日不会提前发布为确定日期。
-
-## 数据来源与技术参考
-
-- `联合国国际日`: https://www.un.org/en/observances/list-days-weeks — 国际纪念日来源清单。
-- `Apple 中国节日日历`: https://calendars.icloud.com/holidays/cn_zh.ics — 中国节日与节气日期优先基准。
-- `香港天文台公历农历对照`: https://www.hko.gov.hk/en/gts/time/conversion.htm — 农历结果核对参考；当前尚未自动同步该表。
-- `lunardate`: https://pypi.org/project/lunardate/ — 农历日期换算依赖。
-
-## 许可证
-
-本项目代码暂按 MIT License 发布。节日事实数据、第三方数据集与代码许可证应分别核查；引用第三方数据时必须保留其来源及许可证信息。
+节日事实和日期规则可能因地区或宗教传统不同而有差异；来源链接和描述用于说明采用的规则，不代表全球各地统一放假安排。

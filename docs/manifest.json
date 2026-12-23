@@ -4,19 +4,19 @@
   "generated_at": "2026-12-23",
   "start_year": 2025,
   "end_year": 2036,
-  "event_count": 901,
-  "title_language": "zh-CN",
-  "apple_source_event_count": 242,
+  "apple_source": "https://calendars.icloud.com/holidays/cn_zh.ics",
+  "apple_source_vevent_count": 210,
   "apple_source_sha256": "0d089ae2ddf388f7bb9426e25540001f40e3443667edb2445d5ee13faef906be",
-  "sources": {
-    "apple_china_calendar": "https://calendars.icloud.com/holidays/cn_zh.ics; matching titles use Apple's DTSTART and DTEND",
-    "international_days": "Curated United Nations and agency observances",
-    "china_statutory_holidays": "Manually reviewed State Council notices",
-    "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
-    "solar_terms": "Apple dates where present; apparent-solar-longitude fallback for terms not listed in the source"
+  "supplement_event_count": 607,
+  "event_count": 817,
+  "title_language": "zh-CN",
+  "supplements": {
+    "un_observances": 36,
+    "religious_cultural_observances": 15
   },
-  "china_official_years": [
-    "2027"
-  ],
-  "note": "Global holiday data is limited to the countries and dates published by its named sources; observances and local rules may be incomplete."
+  "notes": [
+    "Apple VEVENT properties are retained without recomputing their dates.",
+    "Supplemental events are filtered against Apple's titles to avoid duplicates.",
+    "Estimated Islamic and Diwali dates can differ from local religious announcements."
+  ]
 }

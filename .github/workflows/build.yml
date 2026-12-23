@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths-ignore:
       - "docs/**"
-      - "data/apple_cn_holidays.ics"
   schedule:
     - cron: "17 3 * * 1"
 
@@ -27,24 +26,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
-      - name: Fetch Apple's official Chinese holiday calendar
+      - name: Fetch Apple's official China calendar
         run: |
           mkdir -p data
           curl --compressed --fail --location --retry 3 --max-time 60 \
             https://calendars.icloud.com/holidays/cn_zh.ics \
             --output data/apple_cn_holidays.ics
+      - name: Verify source and tests
+        run: |
           python - <<'PY'
           from pathlib import Path
+          from src.calendar_generator import read_apple_feed
 
-          lines = Path("data/apple_cn_holidays.ics").read_text(
-              encoding="utf-8-sig"
-          ).splitlines()
-          if "BEGIN:VCALENDAR" not in lines or "END:VCALENDAR" not in lines:
-              raise SystemExit("Apple's response is not a valid VCALENDAR feed")
+          entries = read_apple_feed(Path("data/apple_cn_holidays.ics"))
+          print(f"Validated {len(entries)} Apple VEVENTs")
           PY
-      - run: python -m unittest discover -s tests -v
-      - name: Generate the rolling calendar
+          python -m unittest discover -s tests -v
+      - name: Generate the merged calendar
         run: >-
           python src/calendar_generator.py
           --start-year "$(( $(date -u +%Y) - 1 ))"
@@ -53,9 +51,9 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add data/apple_cn_holidays.ics docs/global.ics docs/manifest.json
+          git add docs/global.ics docs/manifest.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: refresh calendar feed"
+            git commit -m "chore: refresh merged calendar"
             git push
           fi
       - uses: actions/upload-pages-artifact@v3
@@ -75,53 +73,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
-  monitor-china-notices:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Prepare review branch
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git fetch origin main
-          if git ls-remote --exit-code origin refs/heads/automation/china-notice-monitor >/dev/null; then
-            git fetch origin automation/china-notice-monitor
-            git switch --force-create automation/china-notice-monitor FETCH_HEAD
-            git merge --no-edit origin/main
-          else
-            git switch --create automation/china-notice-monitor origin/main
-          fi
-      - name: Find a likely official holiday announcement
-        run: >-
-          python src/check_china_notices.py
-          --year "$(( $(date -u +%Y) + 1 ))"
-      - name: Publish notice candidate for review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add data/china_notice_candidates.json
-          candidate_changed=false
-          if ! git diff --cached --quiet; then
-            git commit -m "data: record China holiday notice candidate"
-            git push --set-upstream origin automation/china-notice-monitor
-            candidate_changed=true
-          fi
-          if ! git diff --quiet origin/main...HEAD -- data/china_notice_candidates.json; then
-            issue_number="$(gh issue list --state open --search 'in:title Review detected China holiday notice' --json number --jq '.[0].number // empty')"
-            candidate_url="https://github.com/${GITHUB_REPOSITORY}/blob/automation/china-notice-monitor/data/china_notice_candidates.json"
-            if [ -z "$issue_number" ]; then
-              gh issue create \
-                --title "Review detected China holiday notice" \
-                --body "A likely official State Council holiday notice was detected. Review the candidate list at ${candidate_url}, verify the notice and dates manually, and only then add confirmed holiday dates. This automated update does not add dates to the published calendar. Make-up workdays are intentionally excluded."
-            elif [ "$candidate_changed" = true ]; then
-              gh issue comment "$issue_number" \
-                --body "A new candidate was detected. Review the updated list: ${candidate_url}"
-            fi
-          fi

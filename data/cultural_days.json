@@ -1,0 +1,138 @@
+[
+  {
+    "title": "欧美及其他地区·情人节",
+    "official_name": "Valentine's Day",
+    "region": "欧美及其他地区",
+    "establishing_body": "基督宗教传统及现代民俗",
+    "date_rule": {"type": "fixed", "month": 2, "day": 14},
+    "date_note": "公历固定日期；不同地区的庆祝习俗不完全相同。",
+    "source": "https://www.britannica.com/topic/Valentines-Day"
+  },
+  {
+    "title": "西方基督宗教·耶稣受难日",
+    "official_name": "Good Friday",
+    "region": "西方基督宗教传统",
+    "establishing_body": "基督宗教礼仪传统",
+    "date_rule": {"type": "western_easter_offset", "offset_days": -2},
+    "date_note": "西方教会复活节前的星期五；东方教会日期可能不同。",
+    "source": "https://www.churchofengland.org/prayer-and-worship/worship-texts-and-resources/common-worship/churchs-year"
+  },
+  {
+    "title": "西方基督宗教·复活节",
+    "official_name": "Easter Sunday",
+    "region": "西方基督宗教传统",
+    "establishing_body": "基督宗教礼仪传统",
+    "date_rule": {"type": "western_easter_offset", "offset_days": 0},
+    "date_note": "按西方教会公历复活节算法计算；东方教会日期可能不同。",
+    "source": "https://www.churchofengland.org/prayer-and-worship/worship-texts-and-resources/common-worship/churchs-year"
+  },
+  {
+    "title": "美国·母亲节",
+    "official_name": "Mother's Day",
+    "region": "美国",
+    "establishing_body": "美国联邦法规规定的纪念日",
+    "date_rule": {"type": "nth_weekday", "month": 5, "weekday": 6, "occurrence": 2},
+    "date_note": "美国日期为五月第二个星期日；其他国家和地区日期不同。",
+    "source": "https://www.law.cornell.edu/uscode/text/36/117"
+  },
+  {
+    "title": "美国·父亲节",
+    "official_name": "Father's Day",
+    "region": "美国",
+    "establishing_body": "美国民俗纪念日",
+    "date_rule": {"type": "nth_weekday", "month": 6, "weekday": 6, "occurrence": 3},
+    "date_note": "美国日期为六月第三个星期日；其他国家和地区日期不同。",
+    "source": "https://www.timeanddate.com/holidays/us/father-day"
+  },
+  {
+    "title": "印度·排灯节（日期估算）",
+    "official_name": "Diwali (Deepavali)",
+    "region": "印度及南亚印度教社群",
+    "establishing_body": "印度教历法与地方宗教传统",
+    "date_rule": {"type": "diwali_new_moon"},
+    "date_note": "以印度当地十月至十一月新月近似推算；各地以历书和宗教机构公告为准，可能相差一天。",
+    "source": "https://www.timeanddate.com/holidays/india/diwali"
+  },
+  {
+    "title": "穆斯林社群·开斋节（推算）",
+    "official_name": "Eid al-Fitr",
+    "region": "穆斯林社群（各地日期不一）",
+    "establishing_body": "伊斯兰历及当地宗教机构",
+    "date_rule": {"type": "islamic", "month": 10, "day": 1},
+    "date_note": "按算术伊斯兰历推算；实际日期取决于当地观月和宗教机构公告，通常可能相差一天。",
+    "source": "https://www.timeanddate.com/holidays/common/eid-al-fitr"
+  },
+  {
+    "title": "穆斯林社群·古尔邦节（推算）",
+    "official_name": "Eid al-Adha",
+    "region": "穆斯林社群（各地日期不一）",
+    "establishing_body": "伊斯兰历及当地宗教机构",
+    "date_rule": {"type": "islamic", "month": 12, "day": 10},
+    "date_note": "按算术伊斯兰历推算；实际日期取决于当地观月和宗教机构公告，通常可能相差一天。",
+    "source": "https://www.timeanddate.com/holidays/common/eid-al-adha"
+  },
+  {
+    "title": "犹太传统·新年",
+    "official_name": "Rosh Hashanah",
+    "region": "犹太社群",
+    "establishing_body": "希伯来历及犹太宗教传统",
+    "date_rule": {"type": "hebrew", "month": 7, "day": 1},
+    "date_note": "按希伯来历计算；节期从所列日期日落开始。",
+    "source": "https://www.hebcal.com/holidays/rosh-hashana"
+  },
+  {
+    "title": "犹太传统·赎罪日",
+    "official_name": "Yom Kippur",
+    "region": "犹太社群",
+    "establishing_body": "希伯来历及犹太宗教传统",
+    "date_rule": {"type": "hebrew", "month": 7, "day": 10},
+    "date_note": "按希伯来历计算；节期从所列日期日落开始。",
+    "source": "https://www.hebcal.com/holidays/yom-kippur"
+  },
+  {
+    "title": "犹太传统·逾越节",
+    "official_name": "Passover (Pesach)",
+    "region": "犹太社群",
+    "establishing_body": "希伯来历及犹太宗教传统",
+    "date_rule": {"type": "hebrew", "month": 1, "day": 15},
+    "date_note": "按希伯来历计算；节期从所列日期日落开始，持续天数因地区传统而异。",
+    "source": "https://www.hebcal.com/holidays/pesach"
+  },
+  {
+    "title": "犹太传统·光明节",
+    "official_name": "Hanukkah",
+    "region": "犹太社群",
+    "establishing_body": "希伯来历及犹太宗教传统",
+    "date_rule": {"type": "hebrew", "month": 9, "day": 25},
+    "duration_days": 8,
+    "date_note": "按希伯来历计算；首夜从所列日期日落开始，节期共八夜。",
+    "source": "https://www.hebcal.com/holidays/chanukah"
+  },
+  {
+    "title": "欧美·万圣节",
+    "official_name": "Halloween",
+    "region": "欧美及其他庆祝地区",
+    "establishing_body": "基督宗教前夜习俗及现代民俗",
+    "date_rule": {"type": "fixed", "month": 10, "day": 31},
+    "date_note": "公历固定日期；各地庆祝方式不同。",
+    "source": "https://www.britannica.com/topic/Halloween"
+  },
+  {
+    "title": "美国·感恩节",
+    "official_name": "Thanksgiving Day",
+    "region": "美国",
+    "establishing_body": "美国联邦法规规定的节日",
+    "date_rule": {"type": "nth_weekday", "month": 11, "weekday": 3, "occurrence": 4},
+    "date_note": "美国日期为十一月第四个星期四；加拿大及其他地区日期不同。",
+    "source": "https://www.law.cornell.edu/uscode/text/5/6103"
+  },
+  {
+    "title": "基督宗教·圣诞节",
+    "official_name": "Christmas Day",
+    "region": "基督宗教社群及广泛庆祝地区",
+    "establishing_body": "基督宗教传统",
+    "date_rule": {"type": "fixed", "month": 12, "day": 25},
+    "date_note": "公历12月25日；部分东方教会按其他历法庆祝。",
+    "source": "https://www.britannica.com/topic/Christmas"
+  }
+]
