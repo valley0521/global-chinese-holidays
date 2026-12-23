@@ -77,42 +77,34 @@ class CalendarGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Chinese names"):
             build_ics([event], 2027, 2027)
 
-    def test_public_holidays_get_chinese_country_titles_and_source_names(self):
-        with tempfile.TemporaryDirectory() as directory:
-            data_dir = Path(directory)
-            (data_dir / "country_names_zh.json").write_text(
-                json.dumps({"US": "美国"}), encoding="utf-8"
-            )
-            (data_dir / "public_holidays.json").write_text(json.dumps({
-                "holidays": [
-                    {
-                        "date": "2027-01-01",
-                        "countryCode": "US",
-                        "localName": "New Year's Day",
-                        "name": "New Year's Day",
-                        "counties": None,
-                    },
-                    {
-                        "date": "2027-01-01",
-                        "countryCode": "US",
-                        "localName": "State Observance",
-                        "name": "State Observance",
-                        "counties": ["US-CA"],
-                    },
-                ]
-            }), encoding="utf-8")
-            original_data = generator.DATA
-            generator.DATA = data_dir
-            try:
-                events = generator.public_holiday_events(2027)
-            finally:
-                generator.DATA = original_data
+    def test_only_china_public_holiday_records_are_generated(self):
+        self.assertEqual(generator.public_holiday_events(2027), [])
 
-        self.assertEqual(len(events), 1)
-        self.assertEqual(events[0].title, "美国公共假日")
-        self.assertIn("New Year's Day", events[0].description)
-        self.assertIn("US-CA", events[0].description)
-        self.assertEqual(events[0].day, date(2027, 1, 1))
+    def test_solar_terms_contain_all_twenty_four_names(self):
+        terms = {
+            event.title for event in events_for_year(2027)
+            if event.category == "二十四节气"
+        }
+        self.assertEqual(len(terms), 24)
+        self.assertIn("立春", terms)
+        self.assertIn("冬至", terms)
+
+    def test_verified_2027_china_official_holiday_and_make_up_dates(self):
+        events = generator.china_official_events(2027)
+        holidays = {event.day for event in events if event.category == "中国法定节假日"}
+        make_up = {event.day for event in events if event.category == "中国调休工作日"}
+        self.assertEqual(holidays, {
+            date(2027, 1, 1), date(2027, 1, 2), date(2027, 1, 3),
+            *[date(2027, 2, day) for day in range(5, 14)],
+            date(2027, 4, 3), date(2027, 4, 4), date(2027, 4, 5),
+            *[date(2027, 5, day) for day in range(1, 6)],
+            date(2027, 6, 9), date(2027, 9, 15),
+            *[date(2027, 10, day) for day in range(1, 8)],
+        })
+        self.assertEqual(make_up, {
+            date(2027, 1, 31), date(2027, 2, 14), date(2027, 5, 8),
+            date(2027, 9, 26), date(2027, 10, 9),
+        })
 
     def test_china_official_events_require_notice_and_exclude_make_up_days(self):
         with tempfile.TemporaryDirectory() as directory:

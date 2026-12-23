@@ -1,23 +1,19 @@
 {
   "calendar_name": "全球节日中文日历",
   "subscription_url": "https://valley0521.github.io/global-chinese-holidays/global.ics",
-  "change_log_url": "https://valley0521.github.io/global-chinese-holidays/changes.json",
   "generated_at": "2026-12-23",
   "start_year": 2025,
   "end_year": 2036,
-  "event_count": 5520,
+  "event_count": 814,
   "title_language": "zh-CN",
   "sources": {
-    "national_public_holidays": "Nager.Date API; current and next year only",
     "international_days": "Curated United Nations and agency observances",
     "china_statutory_holidays": "Manually reviewed State Council notices",
-    "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested"
+    "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
+    "solar_terms": "Approximate apparent-solar-longitude algorithm; to be cross-checked annually"
   },
-  "public_holiday_years": [
-    2026,
-    2027
+  "china_official_years": [
+    "2027"
   ],
-  "public_holiday_countries": 204,
-  "china_official_years": [],
   "note": "Global holiday data is limited to the countries and dates published by its named sources; observances and local rules may be incomplete."
 }

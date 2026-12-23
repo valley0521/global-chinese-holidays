@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -76,6 +77,69 @@ def lunar_date(year: int, month: int, day: int) -> date:
         ) from exc
 
 
+def _sun_ecliptic_longitude(jd: float) -> float:
+    days = jd - 2451545.0
+    mean_longitude = (280.46646 + 0.9856474 * days) % 360.0
+    mean_anomaly = math.radians((357.52911 + 0.98560028 * days) % 360.0)
+    equation = (
+        (1.914602 - 0.004817 * days / 36525.0 - 0.000014 * (days / 36525.0) ** 2)
+        * math.sin(mean_anomaly)
+        + (0.019993 - 0.000101 * (days / 36525.0)) * math.sin(2 * mean_anomaly)
+        + 0.000289 * math.sin(3 * mean_anomaly)
+    )
+    apparent_longitude = (
+        mean_longitude + equation - 0.00569
+        - 0.00478 * math.sin(math.radians(125.04 - 0.052954 * days))
+    ) % 360.0
+    return apparent_longitude
+
+
+def _jd_at_gregorian(day: date) -> float:
+    dt = datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc)
+    return dt.timestamp() / 86400.0 + 2440587.5
+
+
+def _jd_to_gregorian(jd: float) -> date:
+    timestamp = (jd - 2440587.5) * 86400.0
+    return datetime.fromtimestamp(timestamp, timezone.utc).date()
+
+
+def solar_term_dates(year: int) -> dict[int, date]:
+    """Approximate the 24 traditional solar terms by apparent solar longitude."""
+    start = date(year - 1, 12, 1)
+    end = date(year + 1, 1, 31)
+    start_jd = _jd_at_gregorian(start)
+    end_jd = _jd_at_gregorian(end)
+    longitude_targets = {n * 15: n for n in range(24)}
+    found: dict[int, date] = {}
+
+    for target_index in range(24):
+        target = target_index * 15
+        previous_jd = start_jd
+        previous_longitude = _sun_ecliptic_longitude(previous_jd)
+        for step in range(1, int(end_jd - start_jd) + 1):
+            current_jd = start_jd + step
+            current_longitude = _sun_ecliptic_longitude(current_jd)
+            previous_phase = (previous_longitude - target) % 360.0
+            current_phase = (current_longitude - target) % 360.0
+            if previous_phase > 180.0 and current_phase < 180.0:
+                low, high = previous_jd, current_jd
+                for _ in range(30):
+                    middle = (low + high) / 2.0
+                    middle_phase = (_sun_ecliptic_longitude(middle) - target) % 360.0
+                    if middle_phase > 180.0:
+                        low = middle
+                    else:
+                        high = middle
+                day = _jd_to_gregorian((low + high) / 2.0)
+                if day.year == year:
+                    found[target_index] = day
+                    break
+            previous_jd = current_jd
+            previous_longitude = current_longitude
+    return found
+
+
 def add(events: list[Event], day: date | None, title: str, category: str,
         description: str, source: str) -> None:
     if day is not None:
@@ -87,40 +151,8 @@ def load_json(path: Path) -> dict | list:
 
 
 def public_holiday_events(year: int) -> list[Event]:
-    feed = load_json(DATA / "public_holidays.json")
-    countries = load_json(DATA / "country_names_zh.json")
-    grouped: dict[tuple[date, str], list[dict]] = {}
-    for holiday in feed.get("holidays", []):
-        day = date.fromisoformat(holiday["date"])
-        if day.year != year:
-            continue
-        code = holiday["countryCode"]
-        if code not in countries:
-            raise ValueError(f"Missing Simplified Chinese country name for {code}")
-        grouped.setdefault((day, code), []).append(holiday)
-
-    events = []
-    for (day, code), holidays in sorted(grouped.items()):
-        names = []
-        regions = set()
-        for holiday in holidays:
-            local_name = holiday["localName"].strip()
-            name = holiday["name"].strip()
-            label = local_name if local_name == name else f"{local_name}（{name}）"
-            if label and label not in names:
-                names.append(label)
-            regions.update(holiday.get("counties") or [])
-        description = "来源节日名称：" + "、".join(names)
-        if regions:
-            description += "；适用地区：" + "、".join(sorted(regions))
-        events.append(Event(
-            day=day,
-            title=f"{countries[code]}公共假日",
-            category="各国国家与地区公共假日",
-            description=description,
-            source=f"Nager.Date API（{code}）",
-        ))
-    return events
+    """Only China public-holiday records are retained in this merged feed."""
+    return []
 
 
 def china_official_events(year: int) -> list[Event]:
@@ -145,6 +177,15 @@ def china_official_events(year: int) -> list[Event]:
             item.get("description", "国务院办公厅公布的放假安排。"),
             notice_url,
         ))
+    for item in year_data.get("make_up_working_days", []):
+        day = date.fromisoformat(item["date"])
+        if day.year != year:
+            raise ValueError(f"Invalid China make-up workday for {year}")
+        events.append(Event(
+            day, "调休上班", "中国调休工作日",
+            item.get("description", "国务院办公厅公布的调休上班安排。"),
+            notice_url,
+        ))
     return events
 
 
@@ -160,24 +201,19 @@ def events_for_year(year: int) -> list[Event]:
     # Broadly recognized international / cultural observances.
     fixed = [
         (1, 1, "元旦", "国际节日", "公历新年第一天。"),
-        (2, 14, "情人节", "文化纪念日", "广泛流行的情感与文化纪念日。"),
-        (3, 8, "国际妇女节", "国际纪念日", "联合国及全球广泛纪念的国际日。"),
         (4, 1, "愚人节", "文化纪念日", "流行文化纪念日，非公共假日。"),
         (5, 1, "国际劳动节", "国际节日", "多个国家和地区的公共假日或纪念日。"),
-        (6, 5, "世界环境日", "国际纪念日", "联合国环境规划署发起的国际纪念日。"),
         (10, 31, "万圣节", "文化节日", "源自西方传统、现已广泛流行的文化节日。"),
         (12, 24, "平安夜", "文化节日", "圣诞节前夜。"),
         (12, 25, "圣诞节", "宗教与文化节日", "基督宗教节日，也是全球广泛传播的文化节日。"),
-        (12, 26, "节礼日", "地区节日", "英国及部分英联邦国家和地区的节日。"),
     ]
     for month, day, title, category, desc in fixed:
         add(events, date(year, month, day), title, category, desc, curated)
 
-    # Commonly used dates for Mother's/Father's Day and US Thanksgiving.
-    add(events, nth_weekday(year, 5, 6, 2), "母亲节", "文化纪念日",
-        "按美国及许多国家采用的五月第二个星期日规则；各地日期可能不同。", curated)
-    add(events, nth_weekday(year, 6, 6, 3), "父亲节", "文化纪念日",
-        "按美国及许多国家采用的六月第三个星期日规则；各地日期可能不同。", curated)
+    add(events, nth_weekday(year, 5, 6, 2), "美国母亲节", "美国文化纪念日",
+        "美国母亲节，日期为五月第二个星期日；其他国家和地区日期可能不同。", "美国通行规则")
+    add(events, nth_weekday(year, 6, 6, 3), "美国父亲节", "美国文化纪念日",
+        "美国父亲节，日期为六月第三个星期日；其他国家和地区日期可能不同。", "美国通行规则")
     add(events, nth_weekday(year, 11, 3, 4), "美国感恩节", "国家节日",
         "美国感恩节，日期为十一月第四个星期四。", curated)
 
@@ -208,6 +244,24 @@ def events_for_year(year: int) -> list[Event]:
                 title, "按中国农历日期换算；不代表法定放假安排。"
             )
             add(events, solar_day, title, "中国传统节日", description, curated)
+
+    term_names = {
+        315: "立春", 330: "雨水", 345: "惊蛰",
+        0: "春分", 15: "清明", 30: "谷雨",
+        45: "立夏", 60: "小满", 75: "芒种",
+        90: "夏至", 105: "小暑", 120: "大暑",
+        135: "立秋", 150: "处暑", 165: "白露",
+        180: "秋分", 195: "寒露", 210: "霜降",
+        225: "立冬", 240: "小雪", 255: "大雪",
+        270: "冬至", 285: "小寒", 300: "大寒",
+    }
+    for index, day in solar_term_dates(year).items():
+        title = term_names[index * 15]
+        add(
+            events, day, title, "二十四节气",
+            "按太阳黄经节气点换算；远期日期可能与官方转换表有一天级差异。",
+            "太阳黄经历法换算",
+        )
 
     for item in load_json(DATA / "international_days.json"):
         if "day" in item:
@@ -298,28 +352,17 @@ def main() -> None:
     manifest = {
         "calendar_name": CALENDAR_NAME,
         "subscription_url": SUBSCRIPTION_URL,
-        "change_log_url": (
-            "https://valley0521.github.io/global-chinese-holidays/changes.json"
-        ),
         "generated_at": date.today().isoformat(),
         "start_year": args.start_year,
         "end_year": end_year,
         "event_count": len(all_events),
         "title_language": "zh-CN",
         "sources": {
-            "national_public_holidays": "Nager.Date API; current and next year only",
             "international_days": "Curated United Nations and agency observances",
             "china_statutory_holidays": "Manually reviewed State Council notices",
             "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
+            "solar_terms": "Approximate apparent-solar-longitude algorithm; to be cross-checked annually",
         },
-        "public_holiday_years": load_json(DATA / "public_holidays.json").get(
-            "years", []
-        ),
-        "public_holiday_countries": len(
-            load_json(DATA / "public_holidays.json").get(
-                "supported_countries", []
-            )
-        ),
         "china_official_years": sorted(
             load_json(DATA / "china_official_calendar.json")
             .get("years", {}).keys()

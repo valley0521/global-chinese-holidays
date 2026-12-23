@@ -1,5 +1,49 @@
 {
   "schema_version": 1,
-  "description": "Reviewed holiday dates from State Council notices. This calendar intentionally excludes make-up workdays.",
-  "years": {}
+  "description": "Reviewed State Council holiday dates and make-up workdays.",
+  "years": {
+    "2027": {
+      "notice_url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+      "document": "国办发明电〔2026〕10号",
+      "published": "2026-11-05",
+      "holidays": [
+        {"date": "2027-01-01", "title": "元旦假期", "description": "元旦：放假1月1日至3日，共3天。"},
+        {"date": "2027-01-02", "title": "元旦假期", "description": "元旦假期，含调休安排。"},
+        {"date": "2027-01-03", "title": "元旦假期", "description": "元旦假期，含调休安排。"},
+        {"date": "2027-02-05", "title": "春节假期", "description": "春节：2月5日至13日放假，共9天（农历除夕至正月初八）。"},
+        {"date": "2027-02-06", "title": "春节假期"},
+        {"date": "2027-02-07", "title": "春节假期"},
+        {"date": "2027-02-08", "title": "春节假期"},
+        {"date": "2027-02-09", "title": "春节假期"},
+        {"date": "2027-02-10", "title": "春节假期"},
+        {"date": "2027-02-11", "title": "春节假期"},
+        {"date": "2027-02-12", "title": "春节假期"},
+        {"date": "2027-02-13", "title": "春节假期"},
+        {"date": "2027-04-03", "title": "清明节假期", "description": "清明节：4月3日至5日放假，共3天。"},
+        {"date": "2027-04-04", "title": "清明节假期"},
+        {"date": "2027-04-05", "title": "清明节假期"},
+        {"date": "2027-05-01", "title": "劳动节假期", "description": "劳动节：5月1日至5日放假，共5天。"},
+        {"date": "2027-05-02", "title": "劳动节假期"},
+        {"date": "2027-05-03", "title": "劳动节假期"},
+        {"date": "2027-05-04", "title": "劳动节假期"},
+        {"date": "2027-05-05", "title": "劳动节假期"},
+        {"date": "2027-06-09", "title": "端午节假期", "description": "端午节：6月9日放假，共1天。"},
+        {"date": "2027-09-15", "title": "中秋节假期", "description": "中秋节：9月15日放假，共1天。"},
+        {"date": "2027-10-01", "title": "国庆节假期", "description": "国庆节：10月1日至7日放假，共7天。"},
+        {"date": "2027-10-02", "title": "国庆节假期"},
+        {"date": "2027-10-03", "title": "国庆节假期"},
+        {"date": "2027-10-04", "title": "国庆节假期"},
+        {"date": "2027-10-05", "title": "国庆节假期"},
+        {"date": "2027-10-06", "title": "国庆节假期"},
+        {"date": "2027-10-07", "title": "国庆节假期"}
+      ],
+      "make_up_working_days": [
+        {"date": "2027-01-31", "description": "春节调休：1月31日（周日）上班。"},
+        {"date": "2027-02-14", "description": "春节调休：2月14日（周日）上班。"},
+        {"date": "2027-05-08", "description": "劳动节调休：5月8日（周六）上班。"},
+        {"date": "2027-09-26", "description": "国庆节调休：9月26日（周日）上班。"},
+        {"date": "2027-10-09", "description": "国庆节调休：10月9日（周六）上班。"}
+      ]
+    }
+  }
 }
