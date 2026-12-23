@@ -34,7 +34,15 @@ jobs:
           curl --fail --location --retry 3 --max-time 60 \
             https://calendars.icloud.com/holidays/cn_zh.ics \
             --output data/apple_cn_holidays.ics
-          grep -q '^BEGIN:VCALENDAR' data/apple_cn_holidays.ics
+          python - <<'PY'
+          from pathlib import Path
+
+          lines = Path("data/apple_cn_holidays.ics").read_text(
+              encoding="utf-8-sig"
+          ).splitlines()
+          if "BEGIN:VCALENDAR" not in lines or "END:VCALENDAR" not in lines:
+              raise SystemExit("Apple's response is not a valid VCALENDAR feed")
+          PY
       - run: python -m unittest discover -s tests -v
       - name: Generate the rolling calendar
         run: >-
