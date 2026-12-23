@@ -1,0 +1,283 @@
+[
+  {
+    "title": "中国·春节",
+    "official_name": "Spring Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 1, "day": 1},
+    "date_note": "农历正月初一；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·除夕",
+    "official_name": "Chinese New Year's Eve",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar_last_day", "month": 12},
+    "date_note": "农历腊月最后一天，可能是廿九或三十；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·元宵节",
+    "official_name": "Lantern Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 1, "day": 15},
+    "date_note": "农历正月十五；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·龙抬头",
+    "official_name": "Longtaitou Festival",
+    "region": "中国",
+    "establishing_body": "中国民间传统",
+    "date_rule": {"type": "chinese_lunar", "month": 2, "day": 2},
+    "date_note": "农历二月初二，亦称春龙节。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·上巳节",
+    "official_name": "Shangsi Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 3, "day": 3},
+    "date_note": "农历三月初三。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·寒食节",
+    "official_name": "Cold Food Festival",
+    "region": "中国部分地区",
+    "establishing_body": "中国传统民俗",
+    "date_rule": {"type": "day_before_solar_term", "term": "清明"},
+    "date_note": "传统上在清明节气前一日；地方传统可能有差异。",
+    "source": "https://www.gov.cn/"
+  },
+  {
+    "title": "中国·端午节",
+    "official_name": "Dragon Boat Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 5, "day": 5},
+    "date_note": "农历五月初五；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·七夕节",
+    "official_name": "Qixi Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 7, "day": 7},
+    "date_note": "农历七月初七；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·中元节",
+    "official_name": "Zhongyuan Festival",
+    "region": "中国及华人社群",
+    "establishing_body": "中国道教、佛教与民间传统",
+    "date_rule": {"type": "chinese_lunar", "month": 7, "day": 15},
+    "date_note": "农历七月十五；各地祭祀习俗有所不同。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·中秋节",
+    "official_name": "Mid-Autumn Festival",
+    "region": "中国及东亚华人社群",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 8, "day": 15},
+    "date_note": "农历八月十五；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·重阳节",
+    "official_name": "Double Ninth Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 9, "day": 9},
+    "date_note": "农历九月初九；仅在 Apple 源未提供同名事件时补充。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·下元节",
+    "official_name": "Xiayuan Festival",
+    "region": "中国部分地区",
+    "establishing_body": "中国道教与民间传统",
+    "date_rule": {"type": "chinese_lunar", "month": 10, "day": 15},
+    "date_note": "农历十月十五。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·腊八节",
+    "official_name": "Laba Festival",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 12, "day": 8},
+    "date_note": "农历腊月初八。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国北方·北小年",
+    "official_name": "Northern Xiaonian",
+    "region": "中国北方",
+    "establishing_body": "中国地方民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 12, "day": 23},
+    "date_note": "农历腊月二十三；南北方小年日期不同。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国南方·南小年",
+    "official_name": "Southern Xiaonian",
+    "region": "中国南方部分地区",
+    "establishing_body": "中国地方民俗",
+    "date_rule": {"type": "chinese_lunar", "month": 12, "day": 24},
+    "date_note": "农历腊月二十四；南北方小年日期不同。",
+    "source": "https://www.hko.gov.hk/en/gts/time/conversion.htm"
+  },
+  {
+    "title": "中国·植树节",
+    "official_name": "China Arbor Day",
+    "region": "中国",
+    "establishing_body": "中国国家纪念日",
+    "date_rule": {"type": "fixed", "month": 3, "day": 12},
+    "date_note": "公历固定于3月12日；非放假安排。",
+    "source": "https://www.gov.cn/"
+  },
+  {
+    "title": "中国·教师节",
+    "official_name": "Teachers' Day in China",
+    "region": "中国",
+    "establishing_body": "中华人民共和国国务院",
+    "date_rule": {"type": "fixed", "month": 9, "day": 10},
+    "date_note": "中国教师节，公历固定于9月10日；不同于10月5日世界教师日。",
+    "source": "https://www.moe.gov.cn/"
+  },
+  {
+    "title": "中国·农民丰收节",
+    "official_name": "Chinese Farmers' Harvest Festival",
+    "region": "中国",
+    "establishing_body": "中华人民共和国国务院",
+    "date_rule": {"type": "solar_term", "term": "秋分"},
+    "date_note": "设于每年秋分；优先采用 Apple 源的秋分日期。",
+    "source": "https://www.gov.cn/xinwen/2018-06/21/content_5299933.htm"
+  },
+  {
+    "title": "初伏·夏",
+    "official_name": "Chu Fu (First Fu Period)",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "sanfu", "phase": "first"},
+    "duration_days": 10,
+    "date_note": "夏至后第三个庚日开始，持续十天；按传统历法规则推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "中伏·夏",
+    "official_name": "Zhong Fu (Middle Fu Period)",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "sanfu", "phase": "middle"},
+    "date_note": "夏至后第四个庚日开始，至立秋后首个庚日前一日结束；十天或二十天。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "末伏·夏",
+    "official_name": "Mo Fu (Last Fu Period)",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "sanfu", "phase": "last"},
+    "duration_days": 10,
+    "date_note": "立秋后第一个庚日开始，持续十天；按传统历法规则推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "一九·冬",
+    "official_name": "Winter Nine-Periods, First Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 1},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "二九·冬",
+    "official_name": "Winter Nine-Periods, Second Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 2},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "三九·冬",
+    "official_name": "Winter Nine-Periods, Third Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 3},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "四九·冬",
+    "official_name": "Winter Nine-Periods, Fourth Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 4},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "五九·冬",
+    "official_name": "Winter Nine-Periods, Fifth Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 5},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "六九·冬",
+    "official_name": "Winter Nine-Periods, Sixth Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 6},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；六九为冬至后第四十六日至第五十四日。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "七九·冬",
+    "official_name": "Winter Nine-Periods, Seventh Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 7},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "八九·冬",
+    "official_name": "Winter Nine-Periods, Eighth Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 8},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  },
+  {
+    "title": "九九·冬",
+    "official_name": "Winter Nine-Periods, Ninth Nine",
+    "region": "中国",
+    "establishing_body": "中国传统历法与民俗",
+    "date_rule": {"type": "winter_nine", "number": 9},
+    "duration_days": 9,
+    "date_note": "从冬至当天起，每九天为一段；按冬至日期推算。",
+    "source": "https://www.cma.gov.cn/"
+  }
+]

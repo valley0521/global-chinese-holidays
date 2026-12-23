@@ -91,14 +91,8 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertTrue(events)
         self.assertEqual(
             {event.category for event in events},
-            {"国际纪念日", "国际宗教与文化节日"},
+            {"国际纪念日", "国际宗教与文化节日", "中国传统民俗与历法"},
         )
-        self.assertFalse(any(
-            event.category in {
-                "中国传统节日", "二十四节气", "中国法定节假日", "中国调休工作日"
-            }
-            for event in events
-        ))
 
     def test_international_days_include_official_names_institutions_and_sources(self):
         events = {event.title: event for event in events_for_year(2027, [])}
@@ -144,6 +138,69 @@ class CalendarGeneratorTests(unittest.TestCase):
     def test_diwali_estimate_tracks_indian_new_moon(self):
         self.assertEqual(generator.diwali_approximation(2027), date(2027, 10, 29))
 
+    def test_missing_chinese_observances_are_generated_with_chinese_titles(self):
+        events = {event.title: event for event in events_for_year(2027, [])}
+        requested = {
+            "中国·除夕", "中国·龙抬头", "中国·中元节", "中国·腊八节",
+            "中国北方·北小年", "中国南方·南小年", "中国·教师节",
+            "中国·农民丰收节", "初伏·夏", "中伏·夏", "末伏·夏",
+            "六九·冬", "国际护士节", "欧美·愚人节", "日本·白色情人节",
+            "情人节", "平安夜", "圣诞节",
+        }
+        self.assertTrue(requested.issubset(events))
+        self.assertEqual(events["中国·教师节"].day, date(2027, 9, 10))
+        self.assertEqual(events["中国·农民丰收节"].day, date(2027, 9, 23))
+        self.assertEqual(events["初伏·夏"].day, date(2027, 7, 20))
+        self.assertEqual(events["中伏·夏"].day, date(2027, 7, 30))
+        self.assertEqual(events["末伏·夏"].day, date(2027, 8, 9))
+        self.assertEqual(events["六九·冬"].day, date(2027, 2, 5))
+        self.assertEqual(
+            events["六九·冬"].end_day - events["六九·冬"].day,
+            generator.timedelta(days=9),
+        )
+        self.assertIn("夏至后第三个庚日", events["初伏·夏"].description)
+
+    def test_apple_chinese_observance_titles_prevent_duplicate_supplements(self):
+        apple_entries = [
+            generator.AppleEntry(
+                title, date(2027, 9, 10), date(2027, 9, 11), None, ()
+            )
+            for title in ("教师节（休）", "中秋节（休）")
+        ]
+        events = events_for_year(2027, apple_entries)
+        titles = {event.title for event in events}
+        self.assertNotIn("中国·教师节", titles)
+        self.assertNotIn("中国·中秋节", titles)
+
+    def test_chinese_lunar_dates_match_2027_calendar(self):
+        self.assertEqual(
+            generator.chinese_lunar_date_in_year(2027, 1, 1),
+            date(2027, 2, 6),
+        )
+        self.assertEqual(
+            generator.chinese_lunar_month_last_day_in_year(2027, 12),
+            date(2027, 2, 5),
+        )
+
+    def test_solar_term_fallback_and_apple_date_precedence(self):
+        fallback = generator.solar_term_date(2027, "夏至")
+        apple = generator.AppleEntry(
+            "夏至", date(2027, 6, 22), date(2027, 6, 23), None, ()
+        )
+        self.assertEqual(
+            generator._solar_term_date(2027, "夏至", [apple]),
+            date(2027, 6, 22),
+        )
+        self.assertIsInstance(fallback, date)
+        self.assertEqual(
+            generator._date_from_rule(
+                {"type": "solar_term", "term": "秋分"},
+                2027,
+                [],
+            ),
+            generator.solar_term_date(2027, "秋分"),
+        )
+
     def test_ics_uses_crlf_stable_uids_and_all_day_exclusive_ends(self):
         event = Event(
             date(2027, 12, 24), "犹太传统·光明节", "国际宗教与文化节日",
@@ -182,7 +239,11 @@ class CalendarGeneratorTests(unittest.TestCase):
             build_ics([event], 2027, 2027)
 
     def test_data_files_are_valid_json_and_have_complete_metadata(self):
-        for filename in ("international_days.json", "cultural_days.json"):
+        for filename in (
+            "international_days.json",
+            "cultural_days.json",
+            "chinese_observances.json",
+        ):
             records = json.loads((generator.DATA / filename).read_text(encoding="utf-8"))
             self.assertTrue(records)
             for record in records:

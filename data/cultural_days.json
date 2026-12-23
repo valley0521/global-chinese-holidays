@@ -1,12 +1,21 @@
 [
   {
-    "title": "欧美及其他地区·情人节",
+    "title": "情人节",
     "official_name": "Valentine's Day",
     "region": "欧美及其他地区",
     "establishing_body": "基督宗教传统及现代民俗",
     "date_rule": {"type": "fixed", "month": 2, "day": 14},
     "date_note": "公历固定日期；不同地区的庆祝习俗不完全相同。",
     "source": "https://www.britannica.com/topic/Valentines-Day"
+  },
+  {
+    "title": "欧美·愚人节",
+    "official_name": "April Fools' Day",
+    "region": "欧美及其他庆祝地区",
+    "establishing_body": "现代民俗传统",
+    "date_rule": {"type": "fixed", "month": 4, "day": 1},
+    "date_note": "公历固定日期；各地庆祝习俗不同。",
+    "source": "https://www.britannica.com/topic/April-Fools-Day"
   },
   {
     "title": "西方基督宗教·耶稣受难日",
@@ -43,6 +52,24 @@
     "date_rule": {"type": "nth_weekday", "month": 6, "weekday": 6, "occurrence": 3},
     "date_note": "美国日期为六月第三个星期日；其他国家和地区日期不同。",
     "source": "https://www.timeanddate.com/holidays/us/father-day"
+  },
+  {
+    "title": "日本·白色情人节",
+    "official_name": "White Day",
+    "region": "日本及东亚部分地区",
+    "establishing_body": "日本现代民俗传统",
+    "date_rule": {"type": "fixed", "month": 3, "day": 14},
+    "date_note": "公历固定日期；主要流行于日本及东亚部分地区。",
+    "source": "https://www.britannica.com/topic/White-Day"
+  },
+  {
+    "title": "国际护士节",
+    "official_name": "International Nurses Day",
+    "region": "国际",
+    "establishing_body": "国际护士会（ICN）",
+    "date_rule": {"type": "fixed", "month": 5, "day": 12},
+    "date_note": "每年固定于5月12日。",
+    "source": "https://www.icn.ch/how-we-do-it/campaigns/international-nurses-day"
   },
   {
     "title": "印度·排灯节（日期估算）",
@@ -127,7 +154,16 @@
     "source": "https://www.law.cornell.edu/uscode/text/5/6103"
   },
   {
-    "title": "基督宗教·圣诞节",
+    "title": "平安夜",
+    "official_name": "Christmas Eve",
+    "region": "基督宗教社群及广泛庆祝地区",
+    "establishing_body": "基督宗教传统",
+    "date_rule": {"type": "fixed", "month": 12, "day": 24},
+    "date_note": "公历12月24日；部分东方教会按其他历法庆祝圣诞节。",
+    "source": "https://www.britannica.com/topic/Christmas"
+  },
+  {
+    "title": "圣诞节",
     "official_name": "Christmas Day",
     "region": "基督宗教社群及广泛庆祝地区",
     "establishing_body": "基督宗教传统",
