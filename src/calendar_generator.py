@@ -180,6 +180,46 @@ def _canonical_title(title: str) -> str:
     return aliases.get(title.strip(), title.strip())
 
 
+def _annual_occurrence(start: date, rule: str, target_year: int) -> date | None:
+    parts = {}
+    for component in rule.split(";"):
+        if "=" not in component:
+            raise ValueError(f"Unsupported Apple holiday recurrence rule: {rule}")
+        name, value = component.split("=", 1)
+        name = name.upper()
+        if name in parts:
+            raise ValueError(f"Duplicate Apple holiday recurrence component: {name}")
+        parts[name] = value
+    if parts.get("FREQ") != "YEARLY" or set(parts) - {
+        "FREQ", "COUNT", "UNTIL", "INTERVAL"
+    }:
+        raise ValueError(f"Unsupported Apple holiday recurrence rule: {rule}")
+
+    interval = int(parts.get("INTERVAL", "1"))
+    count = int(parts["COUNT"]) if "COUNT" in parts else None
+    until = _ics_date(parts["UNTIL"]) if "UNTIL" in parts else None
+    if interval < 1 or (count is not None and count < 1):
+        raise ValueError(f"Invalid Apple holiday recurrence rule: {rule}")
+
+    occurrence_count = 0
+    year = start.year
+    while year <= target_year:
+        try:
+            occurrence = date(year, start.month, start.day)
+        except ValueError:
+            year += interval
+            continue
+        occurrence_count += 1
+        if count is not None and occurrence_count > count:
+            return None
+        if until is not None and occurrence > until:
+            return None
+        if year == target_year:
+            return occurrence
+        year += interval
+    return None
+
+
 def apple_calendar_events(year: int) -> list[Event]:
     """Parse Apple's Chinese holiday ICS; events here override same-title rules."""
     path = DATA / "apple_cn_holidays.ics"
@@ -214,14 +254,20 @@ def apple_calendar_events(year: int) -> list[Event]:
                 )
                 if end <= start:
                     raise ValueError(f"Apple holiday event has invalid end date: {summary}")
-                if start.year == year:
+                if current.get("RRULE"):
+                    occurrence = _annual_occurrence(
+                        start, current["RRULE"], year
+                    )
+                else:
+                    occurrence = start if start.year == year else None
+                if occurrence is not None:
                     events.append(Event(
-                        day=start,
+                        day=occurrence,
                         title=summary,
                         category="Apple 官方中国日历",
                         description="日期以 Apple 中国节日日历为准。",
                         source="https://calendars.icloud.com/holidays/cn_zh.ics",
-                        end_day=end,
+                        end_day=occurrence + (end - start),
                     ))
             current = None
             continue
@@ -229,7 +275,7 @@ def apple_calendar_events(year: int) -> list[Event]:
             continue
         property_name, value = line.split(":", 1)
         name = property_name.split(";", 1)[0].upper()
-        if name in {"SUMMARY", "DTSTART", "DTEND"}:
+        if name in {"SUMMARY", "DTSTART", "DTEND", "RRULE"}:
             current[name] = _unescape_ics_text(value)
     return events
 
@@ -482,7 +528,10 @@ def main() -> None:
             "international_days": "Curated United Nations and agency observances",
             "china_statutory_holidays": "Manually reviewed State Council notices",
             "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
-            "solar_terms": "Approximate apparent-solar-longitude algorithm; to be cross-checked annually",
+            "solar_terms": (
+                "Apple dates where present; apparent-solar-longitude fallback "
+                "for terms not listed in the source"
+            ),
         },
         "china_official_years": sorted(
             load_json(DATA / "china_official_calendar.json")

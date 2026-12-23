@@ -162,6 +162,31 @@ class CalendarGeneratorTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0].title, "国际新年,纪念")
 
+    def test_apple_yearly_recurrence_respects_count_and_event_span(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "apple_cn_holidays.ics").write_text(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
+                "DTSTART;VALUE=DATE:20250101\r\n"
+                "DTEND;VALUE=DATE:20250103\r\n"
+                "RRULE:FREQ=YEARLY;COUNT=3\r\n"
+                "SUMMARY:元旦\r\n"
+                "END:VEVENT\r\nEND:VCALENDAR\r\n",
+                encoding="utf-8",
+            )
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                occurrence = generator.apple_calendar_events(2027)
+                after_count = generator.apple_calendar_events(2028)
+            finally:
+                generator.DATA = original_data
+
+        self.assertEqual(len(occurrence), 1)
+        self.assertEqual(occurrence[0].day, date(2027, 1, 1))
+        self.assertEqual(occurrence[0].end_day, date(2027, 1, 3))
+        self.assertEqual(after_count, [])
+
     def test_apple_chinese_title_alias_suppresses_duplicate_rule_event(self):
         with tempfile.TemporaryDirectory() as directory:
             data_dir = Path(directory)
