@@ -2,21 +2,23 @@
   "calendar_name": "全球节日中文日历",
   "subscription_url": "https://valley0521.github.io/global-chinese-holidays/global.ics",
   "generated_at": "2026-12-23",
-  "start_year": 2025,
-  "end_year": 2036,
+  "start_year": 2026,
+  "end_year": 2037,
   "apple_source": "https://calendars.icloud.com/holidays/cn_zh.ics",
   "apple_source_vevent_count": 210,
   "apple_source_sha256": "0d089ae2ddf388f7bb9426e25540001f40e3443667edb2445d5ee13faef906be",
-  "supplement_event_count": 607,
-  "event_count": 817,
+  "supplement_event_count": 988,
+  "event_count": 1198,
   "title_language": "zh-CN",
   "supplements": {
     "un_observances": 36,
-    "religious_cultural_observances": 15
+    "religious_cultural_observances": 19,
+    "chinese_observances": 30
   },
   "notes": [
     "Apple VEVENT properties are retained without recomputing their dates.",
     "Supplemental events are filtered against Apple's titles to avoid duplicates.",
-    "Estimated Islamic and Diwali dates can differ from local religious announcements."
+    "Estimated Islamic and Diwali dates can differ from local religious announcements.",
+    "Chinese lunar dates use lunardate; solar terms prefer Apple's dates and use an approximation only when absent."
   ]
 }

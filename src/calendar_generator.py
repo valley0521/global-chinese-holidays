@@ -12,6 +12,11 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
 
+try:
+    from lunardate import LunarDate
+except ImportError:
+    LunarDate = None
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs"
 DATA = ROOT / "data"
@@ -61,6 +66,68 @@ def easter_sunday(year: int) -> date:
     month = (h + l - 7 * m + 114) // 31
     day = (h + l - 7 * m + 114) % 31 + 1
     return date(year, month, day)
+
+
+def _sun_ecliptic_longitude(julian_day: float) -> float:
+    days = julian_day - 2451545.0
+    mean_longitude = (280.46646 + 0.9856474 * days) % 360.0
+    mean_anomaly = math.radians((357.52911 + 0.98560028 * days) % 360.0)
+    equation = (
+        (1.914602 - 0.004817 * days / 36525.0 - 0.000014 * (days / 36525.0) ** 2)
+        * math.sin(mean_anomaly)
+        + (0.019993 - 0.000101 * (days / 36525.0))
+        * math.sin(2 * mean_anomaly)
+        + 0.000289 * math.sin(3 * mean_anomaly)
+    )
+    return (
+        mean_longitude + equation - 0.00569
+        - 0.00478 * math.sin(math.radians(125.04 - 0.052954 * days))
+    ) % 360.0
+
+
+def _julian_day(date_value: date) -> float:
+    moment = datetime(
+        date_value.year, date_value.month, date_value.day, 12, tzinfo=timezone.utc
+    )
+    return moment.timestamp() / 86400 + 2440587.5
+
+
+def solar_term_date(year: int, title: str) -> date:
+    target_angles = {"清明": 15, "夏至": 90, "立秋": 135, "秋分": 180, "冬至": 270}
+    try:
+        target = target_angles[title]
+    except KeyError as exc:
+        raise ValueError(f"No solar-term fallback is defined for {title!r}.") from exc
+
+    start = date(year - 1, 12, 1)
+    end = date(year + 1, 1, 31)
+    start_jd = _julian_day(start)
+    end_jd = _julian_day(end)
+    previous_jd = start_jd
+    previous_longitude = _sun_ecliptic_longitude(previous_jd)
+    for step in range(1, int(end_jd - start_jd) + 1):
+        current_jd = start_jd + step
+        current_longitude = _sun_ecliptic_longitude(current_jd)
+        previous_phase = (previous_longitude - target) % 360
+        current_phase = (current_longitude - target) % 360
+        if previous_phase > 180 and current_phase < 180:
+            low, high = previous_jd, current_jd
+            for _ in range(30):
+                middle = (low + high) / 2
+                phase = (_sun_ecliptic_longitude(middle) - target) % 360
+                if phase > 180:
+                    low = middle
+                else:
+                    high = middle
+            utc = datetime.fromtimestamp(
+                ((low + high) / 2 - 2440587.5) * 86400, timezone.utc
+            )
+            china_day = (utc + timedelta(hours=8)).date()
+            if china_day.year == year:
+                return china_day
+        previous_jd = current_jd
+        previous_longitude = current_longitude
+    raise ValueError(f"Could not calculate {title} for {year}.")
 
 
 def _ics_date(value: str) -> date:
@@ -185,17 +252,59 @@ def read_apple_feed(path: Path) -> list[AppleEntry]:
 def _canonical_title(title: str) -> str:
     aliases = {
         "妇女节": "国际妇女节",
-        "世界粮食日": "世界粮食日",
+        "护士节": "国际护士节",
+        "教师节": "中国·教师节",
+        "愚人节": "欧美·愚人节",
+        "白色情人节": "日本·白色情人节",
+        "农民丰收节": "中国·农民丰收节",
+        "丰收节": "中国·农民丰收节",
+        "圣诞": "圣诞节",
+        "中国·圣诞节": "圣诞节",
+        "中国·平安夜": "平安夜",
+        "中国·春节": "春节",
+        "中国·除夕": "除夕",
+        "中国·元宵节": "元宵节",
+        "元宵": "元宵节",
+        "中国·龙抬头": "龙抬头",
+        "中国·上巳节": "上巳节",
+        "中国·端午节": "端午节",
+        "中国·七夕节": "七夕节",
+        "中国·中元节": "中元节",
+        "中元": "中元节",
+        "中国·中秋节": "中秋节",
+        "中国·重阳节": "重阳节",
+        "中国·下元节": "下元节",
+        "中国·腊八节": "腊八节",
+        "中国北方·北小年": "北小年",
+        "中国南方·南小年": "南小年",
+        "中国·寒食节": "寒食节",
+        "初伏": "初伏·夏",
+        "中伏": "中伏·夏",
+        "末伏": "末伏·夏",
+        "一九": "一九·冬",
+        "二九": "二九·冬",
+        "三九": "三九·冬",
+        "四九": "四九·冬",
+        "五九": "五九·冬",
+        "六九": "六九·冬",
+        "七九": "七九·冬",
+        "八九": "八九·冬",
+        "九九": "九九·冬",
         "春節": "春节",
         "农历新年": "春节",
         "中国新年": "春节",
         "中国春节": "春节",
         "元旦节": "元旦",
+        "腊八": "腊八节",
+        "北方小年": "北小年",
+        "南方小年": "南小年",
         "中秋": "中秋节",
         "端午": "端午节",
         "清明": "清明节",
+        "寒食": "寒食节",
     }
-    return aliases.get(title.strip(), title.strip())
+    normalized = re.sub(r"[（(](?:休|班)[）)]$", "", title.strip())
+    return aliases.get(normalized, normalized)
 
 
 def apple_titles_for_year(entries: Iterable[AppleEntry], year: int) -> set[str]:
@@ -209,6 +318,97 @@ def apple_titles_for_year(entries: Iterable[AppleEntry], year: int) -> set[str]:
         if occurrence is not None:
             titles.add(_canonical_title(entry.title))
     return titles
+
+
+def apple_date_for_title(
+    entries: Iterable[AppleEntry], year: int, title: str
+) -> date | None:
+    canonical = _canonical_title(title)
+    for entry in entries:
+        if _canonical_title(entry.title) != canonical:
+            continue
+        occurrence = (
+            _recurrence_date(entry.start, entry.recurrence, year)
+            if entry.recurrence
+            else entry.start if entry.start.year == year else None
+        )
+        if occurrence is not None:
+            return occurrence
+    return None
+
+
+def _solar_term_date(year: int, title: str, entries: Iterable[AppleEntry]) -> date:
+    return apple_date_for_title(entries, year, title) or solar_term_date(year, title)
+
+
+def chinese_lunar_date_in_year(
+    gregorian_year: int, month: int, day: int
+) -> date:
+    if LunarDate is None:
+        raise RuntimeError("Missing dependency. Install lunardate from requirements.txt.")
+    for lunar_year in (gregorian_year - 1, gregorian_year):
+        try:
+            result = LunarDate(lunar_year, month, day).toSolarDate()
+        except (ValueError, OverflowError):
+            continue
+        if result.year == gregorian_year:
+            return result
+    raise ValueError(
+        f"Could not convert Chinese lunar date {month}/{day} in {gregorian_year}."
+    )
+
+
+def chinese_lunar_month_last_day_in_year(
+    gregorian_year: int, month: int
+) -> date:
+    if LunarDate is None:
+        raise RuntimeError("Missing dependency. Install lunardate from requirements.txt.")
+    for lunar_year in (gregorian_year - 1, gregorian_year):
+        for lunar_day in (30, 29):
+            try:
+                result = LunarDate(lunar_year, month, lunar_day).toSolarDate()
+            except (ValueError, OverflowError):
+                continue
+            if result.year == gregorian_year:
+                return result
+    raise ValueError(
+        f"Could not find the last day of Chinese lunar month {month} in {gregorian_year}."
+    )
+
+
+def _is_geng_day(day: date) -> bool:
+    jdn = day.toordinal() + 1721425
+    return ((jdn + 49) % 60) % 10 == 6
+
+
+def sanfu_periods(year: int, entries: Iterable[AppleEntry]) -> dict[str, tuple[date, date]]:
+    summer_solstice = _solar_term_date(year, "夏至", entries)
+    autumn_start = _solar_term_date(year, "立秋", entries)
+    geng_after_solstice = [
+        day
+        for offset in range(1, 41)
+        if _is_geng_day(day := summer_solstice + timedelta(days=offset))
+    ]
+    if len(geng_after_solstice) < 4:
+        raise ValueError(f"Could not determine Sanfu dates for {year}.")
+
+    first_fu = geng_after_solstice[2]
+    middle_fu = geng_after_solstice[3]
+    last_fu = next(
+        (
+            autumn_start + timedelta(days=offset)
+            for offset in range(1, 11)
+            if _is_geng_day(autumn_start + timedelta(days=offset))
+        ),
+        None,
+    )
+    if last_fu is None or (last_fu - middle_fu).days not in {10, 20}:
+        raise ValueError(f"Invalid Sanfu interval for {year}.")
+    return {
+        "first": (first_fu, first_fu + timedelta(days=10)),
+        "middle": (middle_fu, last_fu),
+        "last": (last_fu, last_fu + timedelta(days=10)),
+    }
 
 
 def _islamic_to_gregorian(year: int, month: int, day: int) -> date:
@@ -352,7 +552,9 @@ def diwali_approximation(year: int) -> date:
     return candidates[0]
 
 
-def _date_from_rule(rule: dict, year: int) -> date:
+def _date_from_rule(
+    rule: dict, year: int, apple_entries: Iterable[AppleEntry] = ()
+) -> date:
     rule_type = rule.get("type")
     if rule_type == "fixed":
         return date(year, rule["month"], rule["day"])
@@ -366,11 +568,39 @@ def _date_from_rule(rule: dict, year: int) -> date:
         return _hebrew_date_in_gregorian_year(year, rule["month"], rule["day"])
     if rule_type == "diwali_new_moon":
         return diwali_approximation(year)
+    if rule_type == "chinese_lunar":
+        return chinese_lunar_date_in_year(year, rule["month"], rule["day"])
+    if rule_type == "chinese_lunar_last_day":
+        return chinese_lunar_month_last_day_in_year(year, rule["month"])
+    if rule_type == "solar_term":
+        return _solar_term_date(year, rule["term"], apple_entries)
+    if rule_type == "day_before_solar_term":
+        return _solar_term_date(year, rule["term"], apple_entries) - timedelta(days=1)
+    if rule_type == "sanfu":
+        periods = sanfu_periods(year, apple_entries)
+        try:
+            return periods[rule["phase"]][0]
+        except KeyError as exc:
+            raise ValueError(f"Unknown Sanfu phase: {rule['phase']!r}") from exc
+    if rule_type == "winter_nine":
+        for solstice_year in (year - 1, year):
+            winter_solstice = _solar_term_date(
+                solstice_year, "冬至", apple_entries
+            )
+            start = winter_solstice + timedelta(days=(rule["number"] - 1) * 9)
+            if start.year == year:
+                return start
+        raise ValueError(f"Could not determine winter nine date for {year}.")
     raise ValueError(f"Unsupported observance date rule: {rule_type!r}")
 
 
-def _make_supplement(item: dict, year: int, category: str) -> Event:
-    day = _date_from_rule(item["date_rule"], year)
+def _make_supplement(
+    item: dict,
+    year: int,
+    category: str,
+    apple_entries: Iterable[AppleEntry] = (),
+) -> Event:
+    day = _date_from_rule(item["date_rule"], year, apple_entries)
     details = [
         f"官方名称：{item['official_name']}",
         f"设立或传承机构：{item['establishing_body']}",
@@ -378,8 +608,28 @@ def _make_supplement(item: dict, year: int, category: str) -> Event:
         item["date_note"],
         f"来源：{item['source']}",
     ]
+    rule = item["date_rule"]
+    rule_type = rule["type"]
+    if rule_type in {"solar_term", "day_before_solar_term"}:
+        fallback_terms = (rule["term"],)
+    elif rule_type == "sanfu":
+        fallback_terms = ("夏至", "立秋")
+    elif rule_type == "winter_nine":
+        fallback_terms = ("冬至",)
+    else:
+        fallback_terms = ()
+    if any(apple_date_for_title(apple_entries, year, term) is None
+           for term in fallback_terms):
+        details.append(
+            "Apple 源无对应节气日期时，按太阳视黄经近似计算，日期可能有一天误差。"
+        )
     description = "；".join(part for part in details if part)
     duration = int(item.get("duration_days", 1))
+    end_day = None
+    if item["date_rule"]["type"] == "sanfu":
+        end_day = sanfu_periods(year, apple_entries)[item["date_rule"]["phase"]][1]
+    elif duration > 1:
+        end_day = day + timedelta(days=duration)
     if duration < 1:
         raise ValueError(f"Invalid event duration for {item['title']}")
     return Event(
@@ -388,7 +638,7 @@ def _make_supplement(item: dict, year: int, category: str) -> Event:
         category=category,
         description=description,
         source=item["source"],
-        end_day=day + timedelta(days=duration) if duration > 1 else None,
+        end_day=end_day,
     )
 
 
@@ -401,11 +651,12 @@ def events_for_year(year: int, apple_entries: list[AppleEntry] | None = None) ->
     for filename, category in (
         ("international_days.json", "国际纪念日"),
         ("cultural_days.json", "国际宗教与文化节日"),
+        ("chinese_observances.json", "中国传统民俗与历法"),
     ):
         for item in json.loads((DATA / filename).read_text(encoding="utf-8")):
             if _canonical_title(item["title"]) in apple_titles:
                 continue
-            events.append(_make_supplement(item, year, category))
+            events.append(_make_supplement(item, year, category, apple_entries))
 
     unique = {(event.day, event.title): event for event in events}
     return sorted(unique.values(), key=lambda event: (event.day, event.title))
@@ -459,7 +710,7 @@ def build_ics(
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{ics_escape(CALENDAR_NAME)}",
         f"SOURCE;VALUE=URI:{APPLE_SOURCE_URL}",
-        "X-WR-CALDESC:Apple 中国大陆节日日历及经审核的国际纪念日与文化节日。",
+        "X-WR-CALDESC:Apple 中国大陆日历及经审核的中国民俗、国际纪念日和文化节日。",
         "X-WR-TIMEZONE:Asia/Shanghai",
         "X-APPLE-LANGUAGE:zh",
         "X-APPLE-REGION:CN",
@@ -533,11 +784,15 @@ def main() -> None:
             "religious_cultural_observances": len(json.loads(
                 (DATA / "cultural_days.json").read_text(encoding="utf-8")
             )),
+            "chinese_observances": len(json.loads(
+                (DATA / "chinese_observances.json").read_text(encoding="utf-8")
+            )),
         },
         "notes": [
             "Apple VEVENT properties are retained without recomputing their dates.",
             "Supplemental events are filtered against Apple's titles to avoid duplicates.",
             "Estimated Islamic and Diwali dates can differ from local religious announcements.",
+            "Chinese lunar dates use lunardate; solar terms prefer Apple's dates and use an approximation only when absent.",
         ],
     }
     (args.output.parent / "manifest.json").write_text(
