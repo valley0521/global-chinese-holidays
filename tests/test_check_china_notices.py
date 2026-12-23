@@ -47,6 +47,18 @@ class ChinaNoticeMonitorTests(unittest.TestCase):
 
         self.assertEqual(candidates[0]["published"], "2027-11-01")
 
+    def test_html_notice_listing_is_supported(self):
+        feed = """<html><body>
+          <a href="/zhengce/2027.htm">国务院办公厅关于2027年节假日安排的通知</a>
+        </body></html>""".encode("utf-8")
+
+        candidates = monitor.parse_notice_feed(
+            feed, 2027, "https://www.gov.cn/pushinfo/v150203/index.htm"
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["url"], "https://www.gov.cn/zhengce/2027.htm")
+
     def test_update_candidates_is_idempotent(self):
         feed = """<rss><channel>
           <item><title>2027年节假日安排</title>
