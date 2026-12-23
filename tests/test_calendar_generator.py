@@ -1,4 +1,6 @@
 import sys
+import json
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
@@ -62,6 +64,101 @@ class CalendarGeneratorTests(unittest.TestCase):
         ics = build_ics(events_for_year(2027), 2027, 2027)
         self.assertNotIn("SUMMARY:Christmas", ics)
         self.assertIn("SUMMARY:圣诞节", ics)
+        self.assertIn("SUMMARY:国际和平日", ics)
+        self.assertTrue(all(
+            all("\u3400" <= char <= "\u9fff" for char in event.title)
+            for event in events_for_year(2027)
+        ))
+
+    def test_ics_rejects_non_chinese_event_titles(self):
+        event = Event(
+            date(2027, 1, 1), "New Year's Day", "Public", "description", "source"
+        )
+        with self.assertRaisesRegex(ValueError, "Chinese names"):
+            build_ics([event], 2027, 2027)
+
+    def test_public_holidays_get_chinese_country_titles_and_source_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "country_names_zh.json").write_text(
+                json.dumps({"US": "美国"}), encoding="utf-8"
+            )
+            (data_dir / "public_holidays.json").write_text(json.dumps({
+                "holidays": [
+                    {
+                        "date": "2027-01-01",
+                        "countryCode": "US",
+                        "localName": "New Year's Day",
+                        "name": "New Year's Day",
+                        "counties": None,
+                    },
+                    {
+                        "date": "2027-01-01",
+                        "countryCode": "US",
+                        "localName": "State Observance",
+                        "name": "State Observance",
+                        "counties": ["US-CA"],
+                    },
+                ]
+            }), encoding="utf-8")
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                events = generator.public_holiday_events(2027)
+            finally:
+                generator.DATA = original_data
+
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].title, "美国公共假日")
+        self.assertIn("New Year's Day", events[0].description)
+        self.assertIn("US-CA", events[0].description)
+        self.assertEqual(events[0].day, date(2027, 1, 1))
+
+    def test_china_official_events_require_official_notice_and_include_workdays(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "china_official_calendar.json").write_text(json.dumps({
+                "years": {
+                    "2027": {
+                        "notice_url": "https://www.gov.cn/example",
+                        "holidays": [
+                            {"date": "2027-01-01", "title": "元旦假期"}
+                        ],
+                        "make_up_working_days": [
+                            {"date": "2027-01-09"}
+                        ],
+                    }
+                }
+            }), encoding="utf-8")
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                events = generator.china_official_events(2027)
+            finally:
+                generator.DATA = original_data
+
+        self.assertEqual([event.title for event in events], ["元旦假期", "调休上班"])
+        self.assertEqual(events[1].category, "中国调休工作日")
+
+    def test_china_official_events_reject_unverified_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "china_official_calendar.json").write_text(json.dumps({
+                "years": {
+                    "2027": {
+                        "notice_url": "https://example.com/notice",
+                        "holidays": [],
+                        "make_up_working_days": [],
+                    }
+                }
+            }), encoding="utf-8")
+            original_data = generator.DATA
+            generator.DATA = data_dir
+            try:
+                with self.assertRaisesRegex(ValueError, "official gov.cn notice"):
+                    generator.china_official_events(2027)
+            finally:
+                generator.DATA = original_data
 
     def test_ics_uses_all_day_exclusive_end_and_crlf(self):
         event = Event(

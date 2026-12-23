@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "data/public_holidays.json"
   schedule:
-    - cron: "17 3 1 * *"
+    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
+      - name: Sync national public holidays
+        run: python src/sync_public_holidays.py
       - run: python -m unittest discover -s tests -v
       - name: Generate the rolling calendar
         run: >-
@@ -35,7 +40,7 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add docs/global.ics docs/manifest.json
+          git add data/public_holidays.json docs/global.ics docs/manifest.json docs/changes.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh calendar feed"
             git push

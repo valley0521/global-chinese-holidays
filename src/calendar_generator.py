@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
+from urllib.parse import urlparse
 
 try:
     from lunardate import LunarDate
@@ -17,6 +18,7 @@ except ImportError:  # Allows non-lunar unit tests to run in offline environment
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs"
+DATA = ROOT / "data"
 CALENDAR_NAME = "全球节日中文日历"
 SUBSCRIPTION_URL = (
     "https://valley0521.github.io/global-chinese-holidays/global.ics"
@@ -80,6 +82,81 @@ def add(events: list[Event], day: date | None, title: str, category: str,
         events.append(Event(day, title, category, description, source))
 
 
+def load_json(path: Path) -> dict | list:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def public_holiday_events(year: int) -> list[Event]:
+    feed = load_json(DATA / "public_holidays.json")
+    countries = load_json(DATA / "country_names_zh.json")
+    grouped: dict[tuple[date, str], list[dict]] = {}
+    for holiday in feed.get("holidays", []):
+        day = date.fromisoformat(holiday["date"])
+        if day.year != year:
+            continue
+        code = holiday["countryCode"]
+        if code not in countries:
+            raise ValueError(f"Missing Simplified Chinese country name for {code}")
+        grouped.setdefault((day, code), []).append(holiday)
+
+    events = []
+    for (day, code), holidays in sorted(grouped.items()):
+        names = []
+        regions = set()
+        for holiday in holidays:
+            local_name = holiday["localName"].strip()
+            name = holiday["name"].strip()
+            label = local_name if local_name == name else f"{local_name}（{name}）"
+            if label and label not in names:
+                names.append(label)
+            regions.update(holiday.get("counties") or [])
+        description = "来源节日名称：" + "、".join(names)
+        if regions:
+            description += "；适用地区：" + "、".join(sorted(regions))
+        events.append(Event(
+            day=day,
+            title=f"{countries[code]}公共假日",
+            category="各国国家与地区公共假日",
+            description=description,
+            source=f"Nager.Date API（{code}）",
+        ))
+    return events
+
+
+def china_official_events(year: int) -> list[Event]:
+    calendar = load_json(DATA / "china_official_calendar.json")
+    year_data = calendar.get("years", {}).get(str(year), {})
+    if not year_data:
+        return []
+    notice_url = year_data.get("notice_url", "")
+    notice_host = urlparse(notice_url).hostname or ""
+    if not notice_url.startswith("https://") or not notice_host.endswith(".gov.cn"):
+        raise ValueError(
+            f"China calendar {year} must cite its official gov.cn notice."
+        )
+
+    events = []
+    for item in year_data.get("holidays", []):
+        day = date.fromisoformat(item["date"])
+        if day.year != year or not item.get("title"):
+            raise ValueError(f"Invalid China public holiday entry for {year}")
+        events.append(Event(
+            day, item["title"], "中国法定节假日",
+            item.get("description", "国务院办公厅公布的放假安排。"),
+            notice_url,
+        ))
+    for item in year_data.get("make_up_working_days", []):
+        day = date.fromisoformat(item["date"])
+        if day.year != year:
+            raise ValueError(f"Invalid China make-up workday for {year}")
+        events.append(Event(
+            day, "调休上班", "中国调休工作日",
+            item.get("description", "国务院办公厅公布的调休上班安排。"),
+            notice_url,
+        ))
+    return events
+
+
 def events_for_year(year: int) -> list[Event]:
     if not MIN_LUNAR_YEAR + 1 <= year <= MAX_LUNAR_YEAR:
         raise ValueError(
@@ -95,7 +172,6 @@ def events_for_year(year: int) -> list[Event]:
         (2, 14, "情人节", "文化纪念日", "广泛流行的情感与文化纪念日。"),
         (3, 8, "国际妇女节", "国际纪念日", "联合国及全球广泛纪念的国际日。"),
         (4, 1, "愚人节", "文化纪念日", "流行文化纪念日，非公共假日。"),
-        (4, 22, "世界地球日", "国际纪念日", "倡导环境保护的国际纪念日。"),
         (5, 1, "国际劳动节", "国际节日", "多个国家和地区的公共假日或纪念日。"),
         (6, 5, "世界环境日", "国际纪念日", "联合国环境规划署发起的国际纪念日。"),
         (10, 31, "万圣节", "文化节日", "源自西方传统、现已广泛流行的文化节日。"),
@@ -142,6 +218,21 @@ def events_for_year(year: int) -> list[Event]:
             )
             add(events, solar_day, title, "中国传统节日", description, curated)
 
+    for item in load_json(DATA / "international_days.json"):
+        if "day" in item:
+            day = date(year, item["month"], item["day"])
+        else:
+            day = nth_weekday(
+                year, item["month"], item["weekday"], item["occurrence"]
+            )
+        add(
+            events, day, item["title"], "联合国及国际机构纪念日",
+            "联合国或国际机构设立的国际纪念日。", item["source"],
+        )
+
+    events.extend(public_holiday_events(year))
+    events.extend(china_official_events(year))
+
     # De-duplicate identical title/date pairs and return stable ordering.
     unique: dict[tuple[date, str], Event] = {}
     for event in events:
@@ -170,6 +261,14 @@ def fold_line(line: str, limit: int = 75) -> str:
 
 
 def build_ics(events: Iterable[Event], start_year: int, end_year: int) -> str:
+    events = list(events)
+    if any(
+        not event.title
+        or any(char.isascii() and char.isalpha() for char in event.title)
+        for event in events
+    ):
+        raise ValueError("Calendar event titles must be non-empty and use Chinese names.")
+
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Global Chinese Holidays//ZH-CN//EN",
         "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_escape(CALENDAR_NAME)}",
@@ -208,12 +307,33 @@ def main() -> None:
     manifest = {
         "calendar_name": CALENDAR_NAME,
         "subscription_url": SUBSCRIPTION_URL,
+        "change_log_url": (
+            "https://valley0521.github.io/global-chinese-holidays/changes.json"
+        ),
         "generated_at": date.today().isoformat(),
         "start_year": args.start_year,
         "end_year": end_year,
         "event_count": len(all_events),
         "title_language": "zh-CN",
-        "note": "Chinese statutory holiday schedules and make-up workdays are excluded unless officially announced and separately verified.",
+        "sources": {
+            "national_public_holidays": "Nager.Date API; current and next year only",
+            "international_days": "Curated United Nations and agency observances",
+            "china_statutory_holidays": "Manually reviewed State Council notices",
+            "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
+        },
+        "public_holiday_years": load_json(DATA / "public_holidays.json").get(
+            "years", []
+        ),
+        "public_holiday_countries": len(
+            load_json(DATA / "public_holidays.json").get(
+                "supported_countries", []
+            )
+        ),
+        "china_official_years": sorted(
+            load_json(DATA / "china_official_calendar.json")
+            .get("years", {}).keys()
+        ),
+        "note": "Global holiday data is limited to the countries and dates published by its named sources; observances and local rules may be incomplete.",
     }
     (args.output.parent / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
