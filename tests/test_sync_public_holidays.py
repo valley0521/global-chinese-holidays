@@ -11,6 +11,18 @@ import sync_public_holidays as sync
 
 
 class PublicHolidaySyncTests(unittest.TestCase):
+    def test_country_name_catalog_uses_chinese_labels(self):
+        country_names = json.loads(
+            (sync.ROOT / "data" / "country_names_zh.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertGreaterEqual(len(country_names), 200)
+        self.assertTrue(all(
+            not any(char.isascii() and char.isalpha() for char in name)
+            for name in country_names.values()
+        ))
+
     def test_refresh_fetches_all_countries_and_keeps_public_holidays(self):
         country_data = [
             {"countryCode": "US", "name": "United States"},
