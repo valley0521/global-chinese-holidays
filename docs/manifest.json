@@ -5,7 +5,7 @@
   "generated_at": "2026-12-23",
   "start_year": 2025,
   "end_year": 2036,
-  "event_count": 516,
+  "event_count": 5520,
   "title_language": "zh-CN",
   "sources": {
     "national_public_holidays": "Nager.Date API; current and next year only",
@@ -13,8 +13,11 @@
     "china_statutory_holidays": "Manually reviewed State Council notices",
     "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested"
   },
-  "public_holiday_years": [],
-  "public_holiday_countries": 0,
+  "public_holiday_years": [
+    2026,
+    2027
+  ],
+  "public_holiday_countries": 204,
   "china_official_years": [],
   "note": "Global holiday data is limited to the countries and dates published by its named sources; observances and local rules may be incomplete."
 }
