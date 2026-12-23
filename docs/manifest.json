@@ -4,9 +4,12 @@
   "generated_at": "2026-12-23",
   "start_year": 2025,
   "end_year": 2036,
-  "event_count": 814,
+  "event_count": 873,
   "title_language": "zh-CN",
+  "apple_source_event_count": 210,
+  "apple_source_sha256": "0d089ae2ddf388f7bb9426e25540001f40e3443667edb2445d5ee13faef906be",
   "sources": {
+    "apple_china_calendar": "https://calendars.icloud.com/holidays/cn_zh.ics; matching titles use Apple's DTSTART and DTEND",
     "international_days": "Curated United Nations and agency observances",
     "china_statutory_holidays": "Manually reviewed State Council notices",
     "chinese_lunar_dates": "lunardate 0.2.2 lookup table; selected dates regression-tested",
